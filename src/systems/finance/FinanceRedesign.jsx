@@ -600,7 +600,7 @@ export default function FinanceRedesign({
           <div><h2 style={{margin:0,fontSize:15}}>حساباتك</h2><div style={{color:C.muted,fontSize:10,marginTop:4}}>الأرصدة المحفوظة لكل حساب · {accounts.length} حساب</div></div>
           <Button secondary onClick={()=>navigate("accounts")}>كل الحسابات ←</Button>
         </div>
-        {accounts.length?<div className="finance-account-strip">{accounts.slice(0,4).map((account,i)=><button type="button" key={account.id||i} className="finance-account-tile" onClick={()=>actions.onOpenAccount?.(account)}>
+        {accounts.length?<div className="finance-account-strip">{accounts.slice(0,4).map((account,i)=><button type="button" key={account.id||i} className="finance-account-tile" onClick={()=>actions.onOpenAccount?actions.onOpenAccount(account):navigate("accounts")}>
           <span className="finance-account-icon">{account.account_type==="Cash"?"◉":account.account_type==="Credit Card"?"▣":account.account_type==="Investment"?"◈":"▤"}</span>
           <span className="finance-account-name">{account.name||"حساب مالي"}</span>
           <strong className="finance-account-balance">{displayMoney(account.balance??0,account.currency||baseCurrency)}</strong>
