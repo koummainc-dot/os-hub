@@ -89,6 +89,9 @@ assert.ok(redesign.includes('activePage==="planning"') && redesign.includes("pla
 assert.ok(redesign.includes('navigate("planning")'),
   "the Planning entry point must resolve to the registered Planning page");
 assert.ok(!redesign.includes("finance-v2-sidebar") && !redesign.includes("finance-v2-mobile-nav") && redesign.includes("finance-v2-sectionnav") && !redesign.includes("الدفتر: شخصي"), "Finance must reuse OS Hub navigation and use one in-content section navigation without the old ledger switcher");
+assert.ok(redesign.includes("finance-account-strip") && redesign.includes("حساباتك"), "Dashboard must surface persisted account balances as a navigable account strip");
+assert.ok(redesign.includes("finance-wealth-hero") && redesign.includes("finance-wealth-breakdown"), "Wealth overview must use a distinct net-worth composition layout");
+assert.ok(redesign.includes("prefers-reduced-motion:reduce"), "Finance navigation and transitions must respect reduced-motion preferences");
 assert.ok(redesign.includes("internalPage") && redesign.includes("activePage"),
   "nested Finance navigation must have a local fallback state when the host shell does not immediately update");
 assert.ok(redesign.includes('navigate(target)'),
