@@ -217,13 +217,35 @@ function Shell({ page, setPage, children, onAdd, onRefresh, hideBalances, setHid
         .finance-v2-three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
         .finance-v2-content .finance-v2-grid>*,.finance-v2-content .finance-v2-two>*,.finance-v2-content .finance-v2-three>*{min-width:0}
         .finance-v2-content button,.finance-v2-content input,.finance-v2-content select{transition:border-color .16s ease,box-shadow .16s ease,background .16s ease}
+        .finance-v2-root{background:linear-gradient(180deg,#F2F6F3 0%,#F7F8F6 42%,#F4F6F4 100%)}
+        .finance-v2-mainhead{padding-bottom:15px;border-bottom:1px solid #E4EAE5}
+        .finance-v2-sectionnav{position:sticky;top:8px;z-index:30;box-shadow:0 5px 18px rgba(24,44,32,.045);backdrop-filter:blur(14px)}
+        .finance-v2-content>section,.finance-v2-content>div{min-width:0}
+        .finance-v2-content h2{letter-spacing:-.2px}
+        .finance-v2-content .finance-v2-grid>section,.finance-v2-content .finance-v2-two>section,.finance-v2-content .finance-v2-three>section{transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+        .finance-v2-content .finance-v2-grid>section:hover,.finance-v2-content .finance-v2-two>section:hover,.finance-v2-content .finance-v2-three>section:hover{border-color:#D4E2D8;box-shadow:0 12px 28px rgba(24,44,32,.065)}
+        .finance-dashboard-hero{isolation:isolate}
+        .finance-dashboard-hero:after{content:"";position:absolute;inset:auto -6% -75% auto;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle,rgba(180,229,199,.16),transparent 68%);pointer-events:none}
+        .finance-account-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+        .finance-account-tile{display:flex;flex-direction:column;gap:8px;min-width:0;padding:15px;border:1px solid #E3EAE4;border-radius:16px;background:linear-gradient(145deg,#fff,#F9FBF9);box-shadow:0 4px 14px rgba(24,44,32,.035);text-align:right;cursor:pointer}
+        .finance-account-tile:hover{transform:translateY(-2px);border-color:#BFD9CB;box-shadow:0 10px 22px rgba(24,44,32,.07)}
+        .finance-account-icon{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:#EAF3ED;color:#176B4D;font-size:16px}
+        .finance-account-name{font-size:11px;font-weight:850;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+        .finance-account-balance{font-size:17px;font-weight:950;letter-spacing:-.3px;overflow-wrap:anywhere}
+        .finance-data-table thead th{position:sticky;top:0;z-index:1}
+        .finance-data-table tbody tr{transition:background .15s ease}
+        .finance-data-table tbody tr:hover{background:#F0F7F2}
+        .finance-wealth-hero{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(220px,.8fr);gap:16px;align-items:center;margin:12px 0;padding:22px;border:1px solid #D9E7DD;border-radius:20px;background:linear-gradient(120deg,#FFFFFF 0%,#EDF5EF 100%)}
+        .finance-wealth-primary{padding:17px 19px;border-radius:15px;background:#153F2D;color:#fff}
+        .finance-wealth-breakdown{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+        .finance-wealth-breakdown>div{padding:13px;border:1px solid #E0E9E2;border-radius:13px;background:rgba(255,255,255,.8)}
         .finance-v2-content button:focus-visible,.finance-v2-content input:focus-visible,.finance-v2-content select:focus-visible{outline:3px solid rgba(23,107,77,.2);outline-offset:2px}
         .finance-data-table tbody tr:hover{background:#F8FBF8}
         .finance-data-table tbody tr:last-child td{border-bottom:0}
-        @media(max-width:1100px){.finance-v2-main{padding:20px 18px 40px}.finance-v2-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.finance-v2-two{grid-template-columns:1fr}}
+        @media(max-width:1100px){.finance-v2-main{padding:20px 18px 40px}.finance-v2-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.finance-v2-two{grid-template-columns:1fr}.finance-account-strip{grid-template-columns:repeat(2,minmax(0,1fr))}}
         @media(max-width:760px){.finance-v2-main{padding:16px 12px 30px}.finance-v2-mainhead{align-items:flex-start;flex-direction:column;margin-bottom:14px}.finance-v2-sectionnav{margin-bottom:17px;gap:4px}.finance-v2-sectionnav button{padding:9px 11px;min-height:40px;font-size:11px}.finance-v2-head-actions{width:100%}}
         @media(max-width:600px){.finance-dashboard-hero{grid-template-columns:1fr!important;padding:19px!important}.finance-dashboard-hero>div:nth-child(2){grid-template-columns:repeat(2,minmax(0,1fr))}}
-        @media(max-width:480px){.finance-v2-mainhead{gap:10px}.finance-v2-head-actions{gap:5px}.finance-v2-grid{gap:8px}.finance-v2-three{grid-template-columns:1fr}.finance-v2-content{min-width:0}}
+        @media(max-width:480px){.finance-v2-mainhead{gap:10px}.finance-v2-head-actions{gap:5px}.finance-v2-grid{gap:8px}.finance-v2-three{grid-template-columns:1fr}.finance-v2-content{min-width:0}.finance-account-strip{grid-template-columns:repeat(2,minmax(0,1fr))}.finance-account-tile{padding:12px}.finance-account-balance{font-size:14px}.finance-wealth-hero{grid-template-columns:1fr;padding:14px}.finance-wealth-breakdown{grid-template-columns:repeat(2,minmax(0,1fr))}}
         @media(prefers-reduced-motion:reduce){.finance-v2-content,.finance-v2-sectionnav button,.finance-v2-content button{animation:none!important;transition:none!important}}
       `}</style>
       <main className="finance-v2-main">
@@ -573,7 +595,19 @@ export default function FinanceRedesign({
         <Stat label={"المصروف · "+month} value={displayMoney(expense)} note="بدون التحويلات" tone="negative" />
         <Stat label="صافي التدفق · هذا الشهر" value={displayMoney(net)} note="الدخل ناقص المصروف المسجل" tone={net>=0?"positive":"negative"} />
       </div>
-      <div className="finance-v2-two" style={{marginTop:12}}>
+      <section style={{marginTop:14}}>
+        <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:10,marginBottom:10,flexWrap:"wrap"}}>
+          <div><h2 style={{margin:0,fontSize:15}}>حساباتك</h2><div style={{color:C.muted,fontSize:10,marginTop:4}}>الأرصدة المحفوظة لكل حساب · {accounts.length} حساب</div></div>
+          <Button secondary onClick={()=>navigate("accounts")}>كل الحسابات ←</Button>
+        </div>
+        {accounts.length?<div className="finance-account-strip">{accounts.slice(0,4).map((account,i)=><button type="button" key={account.id||i} className="finance-account-tile" onClick={()=>actions.onOpenAccount?.(account)}>
+          <span className="finance-account-icon">{account.account_type==="Cash"?"◉":account.account_type==="Credit Card"?"▣":account.account_type==="Investment"?"◈":"▤"}</span>
+          <span className="finance-account-name">{account.name||"حساب مالي"}</span>
+          <strong className="finance-account-balance">{displayMoney(account.balance??0,account.currency||baseCurrency)}</strong>
+          <span style={{fontSize:10,color:C.muted}}>{account.account_type||"حساب"}</span>
+        </button>)}</div>:<Card style={{padding:18,color:C.muted,fontSize:12}}>لا توجد حسابات محمّلة لعرضها حتى الآن.</Card>}
+      </section>
+      <div className="finance-v2-two" style={{marginTop:14}}>
         <Card>
           <div style={{display:"flex",justifyContent:"space-between",gap:10,alignItems:"center",marginBottom:14}}>
             <div><h2 style={{margin:0,fontSize:15}}>صافي الثروة · سجل اللقطات</h2><div style={{color:C.muted,fontSize:10,marginTop:4}}>اللقطات المحفوظة فقط؛ لا يتم توليد تاريخ تقديري</div></div>
@@ -820,7 +854,23 @@ function transactionsPage() {
     return <>
       <PageHead eyebrow="الماليات · الثروة" title="الثروة" subtitle="الأصول والاستثمارات والديون وصافي الثروة في مسار واحد." />
       <Segmented items={[["overview","نظرة عامة"],["investments","الاستثمارات"],["debts","الديون"]]} value={tab} onChange={setWealthTab}/>
-      {tab==="overview" && <><div className="finance-v2-grid" style={{marginTop:12}}><Stat label="صافي الثروة" value={netWorth?.net_worth==null?"غير متاح":displayMoney(netValue)} tone="positive"/><Stat label="الأصول" value={netWorth?.assets_total==null?"غير متاح":displayMoney(netWorth.assets_total)}/><Stat label="الديون" value={netWorth?.payables_total==null?"غير متاح":displayMoney(netWorth.payables_total)} tone="negative"/><Stat label="السيولة" value={displayMoney(balanceTotal)} /></div><FinanceChart title="مكونات الثروة الحالية" rows={[{label:"الأصول",value:Number(netWorth?.assets_total||0)},{label:"الديون",value:Number(netWorth?.payables_total||0)},{label:"السيولة",value:balanceTotal}].filter(x=>x.value>0)} empty="لا توجد قيم مالية متاحة لعرض الرسم."/><Card style={{marginTop:12}}><div style={{display:"flex",justifyContent:"space-between",gap:10,alignItems:"center"}}><div><h2 style={{margin:0,fontSize:15}}>صافي الثروة</h2><div style={{color:C.muted,fontSize:10,marginTop:4}}>القيمة الحالية وسجل اللقطات المحفوظة في نفس قسم الثروة.</div></div><Pill tone="positive">{netWorth?.net_worth==null?"غير متاح":displayMoney(netValue)}</Pill></div><FinanceChart title="تغير صافي الثروة عبر اللقطات" rows={netWorthSnapshots.slice(-12).map(x=>({id:x.id,label:new Date(x.snapshot_at).toLocaleDateString("ar-EG",{month:"short",year:"2-digit"}),value:Number(x.value_base)}))} valueLabel={v=>displayMoney(v)} empty="لا توجد لقطات محفوظة لعرض الرسم بعد."/></Card></>}
+      {tab==="overview" && <>
+        <section className="finance-wealth-hero">
+          <div className="finance-wealth-primary">
+            <div style={{fontSize:11,color:"rgba(255,255,255,.72)",fontWeight:800}}>صافي الثروة الحالي</div>
+            <div style={{fontSize:"clamp(27px,3.5vw,38px)",fontWeight:950,marginTop:8,letterSpacing:"-.7px"}}>{netWorth?.net_worth==null?"غير متاح":displayMoney(netValue)}</div>
+            <div style={{fontSize:10,color:"rgba(255,255,255,.68)",marginTop:7}}>القيمة المحسوبة من سجلات الأصول والالتزامات الحالية.</div>
+          </div>
+          <div className="finance-wealth-breakdown">
+            <div><div style={{fontSize:10,color:C.muted}}>إجمالي الأصول</div><div style={{fontSize:16,fontWeight:900,marginTop:5}}>{netWorth?.assets_total==null?"غير متاح":displayMoney(netWorth.assets_total)}</div></div>
+            <div><div style={{fontSize:10,color:C.muted}}>إجمالي الالتزامات</div><div style={{fontSize:16,fontWeight:900,marginTop:5,color:C.red}}>{netWorth?.payables_total==null?"غير متاح":displayMoney(netWorth.payables_total)}</div></div>
+            <div><div style={{fontSize:10,color:C.muted}}>السيولة بالحسابات</div><div style={{fontSize:16,fontWeight:900,marginTop:5}}>{displayMoney(balanceTotal)}</div></div>
+            <div><div style={{fontSize:10,color:C.muted}}>لقطات محفوظة</div><div style={{fontSize:16,fontWeight:900,marginTop:5}}>{netWorthSnapshots.length}</div></div>
+          </div>
+        </section>
+        <FinanceChart title="مكونات الثروة الحالية" rows={[{label:"الأصول",value:Number(netWorth?.assets_total||0)},{label:"الديون",value:Number(netWorth?.payables_total||0)},{label:"السيولة",value:balanceTotal}].filter(x=>x.value>0)} empty="لا توجد قيم مالية متاحة لعرض الرسم."/>
+        <Card style={{marginTop:12}}><div style={{display:"flex",justifyContent:"space-between",gap:10,alignItems:"center"}}><div><h2 style={{margin:0,fontSize:15}}>تاريخ صافي الثروة</h2><div style={{color:C.muted,fontSize:10,marginTop:4}}>اللقطات المحفوظة فقط؛ لا يتم توليد تاريخ تقديري.</div></div><Pill>{netWorthSnapshots.length} لقطة</Pill></div><FinanceChart title="تغير صافي الثروة عبر اللقطات" rows={netWorthSnapshots.slice(-12).map(x=>({id:x.id,label:new Date(x.snapshot_at).toLocaleDateString("ar-EG",{month:"short",year:"2-digit"}),value:Number(x.value_base)}))} valueLabel={v=>displayMoney(v)} empty="لا توجد لقطات محفوظة لعرض الرسم بعد."/></Card>
+      </>}
       {tab==="investments" && (legacyAssets ? React.cloneElement(legacyAssets,{openCreate:autoOpenAddType==="asset",onCreateHandled:()=>setAutoOpenAddType(""),onRequestAdd:()=>setAutoOpenAddType("asset")}) : <Card style={{marginTop:12}}><h2 style={{marginTop:0,fontSize:15}}>المراكز</h2><Table columns={[["name","المركز"],["type","النوع"],["qty","الكمية"],["value","القيمة"],["return","العائد"]]} rows={assets.map((a,i)=>({id:a.id||i,name:a.name||a.asset_name||"أصل",type:a.asset_type||"استثمار",qty:a.quantity||"—",value:displayMoney(a.current_value||a.value||0,a.currency),return:a.return_pct==null?"غير متاح":<Pill tone="positive">+{a.return_pct}%</Pill>}))}/></Card>)}
       {tab==="debts" && (legacyDebt ? React.cloneElement(legacyDebt,{openCreate:autoOpenAddType==="debt",onCreateHandled:()=>setAutoOpenAddType(""),onRequestAdd:()=>setAutoOpenAddType("debt")}) : <Card style={{marginTop:12}}><h2 style={{marginTop:0,fontSize:15}}>الديون والأقساط</h2><Table columns={[["name","الدين"],["balance","الرصيد"],["installment","القسط"],["due","الاستحقاق"],["status","الحالة"]]} rows={debts.map((d,i)=>({id:d.id||i,name:d.name||"دين",balance:displayMoney(d.remaining_balance||d.balance||0,d.currency),installment:displayMoney(d.installment_amount||0,d.currency),due:d.next_due_date||"—",status:<Pill tone="warning">قائم</Pill>}))}/></Card>)}
       
