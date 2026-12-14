@@ -88,7 +88,7 @@ assert.ok(redesign.includes('[["budgets","الميزانيات"],["goals","ال�
 assert.ok(redesign.includes('activePage==="planning"') && redesign.includes("planningPage()"), "Planning must have a dedicated route");
 assert.ok(redesign.includes('navigate("planning")'),
   "the Planning entry point must resolve to the registered Planning page");
-assert.ok(redesign.includes("finance-v2-sidebar") && redesign.includes("finance-v2-mobile-nav") && !redesign.includes("الدفتر: شخصي"), "Finance must use responsive navigation without the old ledger switcher");
+assert.ok(!redesign.includes("finance-v2-sidebar") && !redesign.includes("finance-v2-mobile-nav") && redesign.includes("finance-v2-sectionnav") && !redesign.includes("الدفتر: شخصي"), "Finance must reuse OS Hub navigation and use one in-content section navigation without the old ledger switcher");
 assert.ok(redesign.includes("internalPage") && redesign.includes("activePage"),
   "nested Finance navigation must have a local fallback state when the host shell does not immediately update");
 assert.ok(redesign.includes('navigate(target)'),
