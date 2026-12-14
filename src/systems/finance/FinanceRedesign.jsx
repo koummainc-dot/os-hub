@@ -59,9 +59,10 @@ function Card({ children, style = {}, onClick }) {
       style={{
         background: C.surface,
         border: "1px solid " + C.line,
-        borderRadius: 16,
-        padding: 18,
+        borderRadius: 18,
+        padding: 20,
         minWidth: 0,
+        boxShadow: "0 5px 18px rgba(24,44,32,.035)",
         ...style,
         ...(onClick ? { cursor: "pointer" } : {}),
       }}
@@ -141,12 +142,12 @@ function Segmented({ items, value, onChange }) {
 
 function Table({ columns, rows, empty = "لا توجد بيانات", onRowClick }) {
   return (
-    <div style={{ overflowX: "auto" }}>
-      <table style={{ width: "100%", borderCollapse: "collapse", minWidth: 650 }}>
+    <div style={{ overflowX: "auto", border: "1px solid " + C.line, borderRadius: 14, background: C.surface }}>
+      <table className="finance-data-table" style={{ width: "100%", borderCollapse: "separate", borderSpacing: 0, minWidth: 650 }}>
         <thead>
           <tr>
             {columns.map(([key, label]) => (
-              <th key={key} style={{ textAlign: "right", padding: "10px 8px", borderBottom: "1px solid " + C.line, color: C.muted, fontSize: 10, whiteSpace: "nowrap" }}>{label}</th>
+              <th key={key} scope="col" style={{ textAlign: "right", padding: "13px 12px", borderBottom: "1px solid " + C.line, background: "#F7F9F7", color: C.muted, fontSize: 10, fontWeight: 850, whiteSpace: "nowrap" }}>{label}</th>
             ))}
           </tr>
         </thead>
@@ -154,11 +155,11 @@ function Table({ columns, rows, empty = "لا توجد بيانات", onRowClick
           {rows.length ? rows.map((row, i) => (
             <tr key={row.id || i} onClick={() => onRowClick?.(row.raw || row)} style={{ cursor: onRowClick ? "pointer" : "default" }}>
               {columns.map(([key]) => (
-                <td key={key} style={{ padding: "12px 8px", borderBottom: "1px solid #EFF1EE", color: C.ink, fontSize: 11, whiteSpace: "nowrap" }}>{row[key]}</td>
+                <td key={key} style={{ padding: "13px 12px", borderBottom: i===rows.length-1 ? 0 : "1px solid #EFF1EE", color: C.ink, fontSize: 11, whiteSpace: "nowrap" }}>{row[key]}</td>
               ))}
             </tr>
           )) : (
-            <tr><td colSpan={columns.length} style={{ padding: 30, textAlign: "center", color: C.muted, fontSize: 12 }}>{empty}</td></tr>
+            <tr><td colSpan={columns.length} style={{ padding: 34, textAlign: "center", color: C.muted, fontSize: 12 }}>{empty}</td></tr>
           )}
         </tbody>
       </table>
@@ -220,7 +221,7 @@ function Shell({ page, setPage, children, onAdd, onRefresh, hideBalances, setHid
         .finance-v2-topnav{overflow-x:auto}.finance-v2-mobile-nav{display:none}
         .finance-v2-content .finance-v2-grid>*,.finance-v2-content .finance-v2-two>*,.finance-v2-content .finance-v2-three>*{min-width:0}
         .finance-v2-content button,.finance-v2-content input,.finance-v2-content select{transition:border-color .16s ease,box-shadow .16s ease,background .16s ease}
-        .finance-v2-content button:focus-visible,.finance-v2-content input:focus-visible,.finance-v2-content select:focus-visible{outline:3px solid rgba(23,107,77,.2);outline-offset:2px}
+        .finance-v2-content button:focus-visible,.finance-v2-content input:focus-visible,.finance-v2-content select:focus-visible{outline:3px solid rgba(23,107,77,.2);outline-offset:2px}.finance-data-table tbody tr:hover{background:#F8FBF8}.finance-data-table tbody tr:last-child td{border-bottom:0}
         @media(max-width:1100px){.finance-v2-layout{grid-template-columns:minmax(0,1fr) 210px}.finance-v2-main{padding:22px 20px 44px}.finance-v2-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.finance-v2-two{grid-template-columns:1fr}}
         @media(max-width:760px){.finance-v2-layout{display:block;padding-bottom:82px}.finance-v2-sidebar{display:none}.finance-v2-main{padding:18px 14px 32px}.finance-v2-mainhead{align-items:flex-start;margin-bottom:16px}.finance-v2-mobile-nav{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:40;background:rgba(255,255,255,.96);backdrop-filter:blur(16px);border-top:1px solid #E5EAE6;padding:7px 5px calc(7px + env(safe-area-inset-bottom));justify-content:space-around;box-shadow:0 -8px 24px rgba(24,44,32,.06)}.finance-v2-mobile-nav button{display:grid;justify-items:center;gap:3px;min-width:0;flex:1;border:0;background:transparent;font-family:inherit;color:#78837C;font-size:9px;font-weight:800;padding:5px 2px}.finance-v2-mobile-nav button.active{color:#176B4D}.finance-v2-mobile-nav button.active .finance-v2-navicon{background:#E1F0E5;color:#176B4D}.finance-v2-mobile-nav .finance-v2-navicon{background:transparent;width:27px;height:24px;font-size:16px}}
         @media(max-width:600px){.finance-dashboard-hero{grid-template-columns:1fr!important;padding:19px!important}.finance-dashboard-hero>div:nth-child(2){grid-template-columns:repeat(2,minmax(0,1fr))}}\n        @media(max-width:480px){.finance-v2-mainhead{gap:10px}.finance-v2-head-actions{gap:5px}.finance-v2-grid{gap:8px}.finance-v2-three{grid-template-columns:1fr}.finance-v2-content{min-width:0}}
