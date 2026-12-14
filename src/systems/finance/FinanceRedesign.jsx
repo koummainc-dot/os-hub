@@ -552,7 +552,7 @@ export default function FinanceRedesign({
       <section className="finance-dashboard-hero" style={{display:"grid",gridTemplateColumns:"minmax(0,1.35fr) minmax(220px,.65fr)",gap:18,alignItems:"center",padding:"24px 26px",borderRadius:22,background:"linear-gradient(125deg,#123D2B 0%,#176B4D 58%,#238A66 100%)",color:"#fff",position:"relative",overflow:"hidden",boxShadow:"0 16px 36px rgba(23,107,77,.16)"}}>
         <div style={{position:"relative",zIndex:1}}>
           <div style={{fontSize:11,fontWeight:850,color:"rgba(255,255,255,.76)"}}>ملخص وضعك المالي · صافي الثروة</div>
-          <div style={{fontSize:clamp(30,4,42),fontWeight:950,letterSpacing:"-.8px",marginTop:9,lineHeight:1.25}}>{netWorth?.net_worth==null?"غير متاح":displayMoney(netValue)}</div>
+          <div style={{fontSize:"clamp(30px,4vw,42px)",fontWeight:950,letterSpacing:"-.8px",marginTop:9,lineHeight:1.25}}>{netWorth?.net_worth==null?"غير متاح":displayMoney(netValue)}</div>
           <div style={{fontSize:11,color:"rgba(255,255,255,.72)",marginTop:8}}>القيمة المحسوبة من الأصول والالتزامات المسجلة في دفتر الماليات.</div>
           <button type="button" onClick={()=>navigate("wealth")} style={{marginTop:17,border:"1px solid rgba(255,255,255,.34)",background:"rgba(255,255,255,.12)",color:"#fff",borderRadius:11,padding:"9px 13px",fontFamily:"inherit",fontSize:11,fontWeight:850,cursor:"pointer"}}>تفاصيل الثروة <span aria-hidden="true">←</span></button>
         </div>
