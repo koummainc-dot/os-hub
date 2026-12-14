@@ -758,27 +758,32 @@ function transactionsPage() {
     const filteredCategories=categories.filter(c=>(categoryKindFilter==="all"||c.kind===categoryKindFilter)&&(!categorySearch||c.name.toLowerCase().includes(categorySearch.trim().toLowerCase())));
     const chartRows=[{label:"مصروف",value:categories.filter(c=>c.kind==="Expense").length},{label:"دخل",value:categories.filter(c=>c.kind==="Income").length},{label:"مشترك",value:categories.filter(c=>c.kind==="Both").length}].filter(x=>x.value>0);
     return <>
-      <PageHead eyebrow="الماليات · الإعدادات" title="التصنيفات" subtitle="تصنيفات الحركة تُستخدم يوميًا من Quick Add، وهنا تتم إدارتها نادرًا." actions={<Button onClick={actions.onAddCategory}>＋ تصنيف</Button>} />
+      <PageHead eyebrow="الماليات · الإعدادات" title="التصنيفات" subtitle="نظّم مصادر الدخل وبنود المصروفات والتصنيفات المشتركة." actions={<Button onClick={actions.onAddCategory}>＋ تصنيف</Button>} />
+      <div className="finance-v2-grid" style={{marginTop:14}}><Stat label="كل التصنيفات" value={String(categories.length)}/><Stat label="مصروفات" value={String(categories.filter(c=>c.kind==="Expense").length)}/><Stat label="دخل" value={String(categories.filter(c=>c.kind==="Income").length)}/><Stat label="مشتركة" value={String(categories.filter(c=>c.kind==="Both").length)}/></div>
       <FinanceChart title="توزيع التصنيفات حسب النوع" rows={chartRows} empty="لا توجد تصنيفات لعرض الرسم بعد."/>
-      <Card style={{marginTop:12}}>
-        <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(170px,1fr))",gap:8,marginBottom:12}}><input value={categorySearch} onChange={e=>setCategorySearch(e.target.value)} placeholder="ابحث باسم التصنيف" style={{border:"1px solid "+C.line,borderRadius:9,padding:9,font:"inherit"}}/><select value={categoryKindFilter} onChange={e=>setCategoryKindFilter(e.target.value)} style={{border:"1px solid "+C.line,borderRadius:9,padding:9,font:"inherit"}}><option value="all">كل الأنواع</option><option value="Expense">مصروف</option><option value="Income">دخل</option><option value="Both">مشترك</option></select></div>
-        <Table columns={[["name","التصنيف"],["kind","النوع"],["parent","الرئيسي"],["status","الحالة"],["action",""]]} rows={filteredCategories.map(c=>({id:c.id,name:c.name,kind:c.kind==="Expense"?"مصروف":c.kind==="Income"?"دخل":"مشترك",parent:c.parent_id?(categories.find(p=>p.id===c.parent_id)?.name||"—"):"—",status:<Pill tone={c.archived?"neutral":"positive"}>{c.archived?"مؤرشف":"نشط"}</Pill>,action:<div style={{display:"flex",gap:6}}><Button secondary onClick={()=>actions.onEditCategory?.(c)}>تعديل</Button><Button secondary onClick={()=>actions.onToggleCategory?.(c)}>{c.archived?"إعادة تفعيل":"أرشفة"}</Button></div>}))}/>
-      </Card>
+      <div className="finance-page-intro"><div><h2>دليل التصنيفات</h2><p>ابحث وراجع النوع والتصنيف الرئيسي وحالة كل بند.</p></div><Pill>{filteredCategories.length} تصنيف</Pill></div>
+      <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(100%,220px),1fr))",gap:8,marginBottom:12}}>
+        <input value={categorySearch} onChange={e=>setCategorySearch(e.target.value)} placeholder="ابحث باسم التصنيف" style={{border:"1px solid "+C.line,borderRadius:10,padding:"11px 12px",font:"inherit",minWidth:0}}/>
+        <select value={categoryKindFilter} onChange={e=>setCategoryKindFilter(e.target.value)} style={{border:"1px solid "+C.line,borderRadius:10,padding:"11px 12px",font:"inherit"}}><option value="all">كل الأنواع</option><option value="Expense">مصروف</option><option value="Income">دخل</option><option value="Both">مشترك</option></select>
+      </div>
+      <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(100%,250px),1fr))",gap:10}}>{filteredCategories.map(c=><article key={c.id} style={{border:"1px solid "+C.line,borderRadius:14,padding:14,background:"#fff",display:"grid",gap:11}}>
+        <div style={{display:"flex",justifyContent:"space-between",gap:8,alignItems:"center"}}><b style={{fontSize:13}}>{c.name}</b><Pill tone={c.archived?"neutral":"positive"}>{c.archived?"مؤرشف":"نشط"}</Pill></div>
+        <div style={{display:"flex",gap:7,flexWrap:"wrap"}}><Pill tone={c.kind==="Expense"?"negative":c.kind==="Income"?"positive":"neutral"}>{c.kind==="Expense"?"مصروف":c.kind==="Income"?"دخل":"مشترك"}</Pill><span style={{fontSize:10,color:C.muted,alignSelf:"center"}}>{c.parent_id?(categories.find(p=>p.id===c.parent_id)?.name||"تصنيف رئيسي غير متاح"):"تصنيف رئيسي"}</span></div>
+        <div style={{display:"flex",gap:7,paddingTop:9,borderTop:"1px solid "+C.line}}><Button secondary onClick={()=>actions.onEditCategory?.(c)}>تعديل</Button><Button secondary onClick={()=>actions.onToggleCategory?.(c)}>{c.archived?"إعادة تفعيل":"أرشفة"}</Button></div>
+      </article>)}</div>
     </>;
   }
 
   function currenciesPage() {
+    const currencyRows=data?.currencies||[];
     return <>
-      <PageHead eyebrow="الماليات · الإعدادات" title="العملات وأسعار الصرف" subtitle="العملة الأساسية والأسعار المستخدمة عند تجميع الأرصدة والتقارير." />
-      <div className="finance-v2-grid">
-        <Stat label="العملة الأساسية" value={baseCurrency} note="عملة التقارير والملخصات" />
-        <Stat label="العملات المتاحة" value={String((data?.currencies||[]).length)} note="المصدر الحالي من Finance" />
-        <Stat label="تحديث الأسعار" value="تلقائي" note="حسب مصدر أسعار الصرف المتاح" />
-        <Stat label="تأثير التحويل" value="محاسبي" note="لا يغيّر أصل الحركة" />
-      </div>
-      <Card style={{marginTop:12}}>
-        <Table columns={[["currency","العملة"],["name","الاسم"],["rate","سعر الصرف"],["status","الحالة"]]} rows={(data?.currencies||[]).map((c,i)=>({id:c.currency||i,currency:c.currency,name:c.display_name||c.name||"—",rate:c.rate==null?"—":String(c.rate),status:<Pill tone="positive">متاحة</Pill>}))}/>
-      </Card>
+      <PageHead eyebrow="الماليات · الإعدادات" title="العملات وأسعار الصرف" subtitle="العملة الأساسية وأسعار التحويل المستخدمة عند تجميع الأرصدة والتقارير." />
+      <section className="finance-wealth-hero" style={{marginTop:14}}>
+        <div><div style={{fontSize:10,color:C.muted,fontWeight:800}}>العملة الأساسية للتقارير</div><div style={{fontSize:34,fontWeight:950,marginTop:7}}>{baseCurrency}</div><p style={{fontSize:11,color:C.muted,margin:"6px 0 0"}}>تُستخدم في تجميع الملخصات متعددة العملات.</p></div>
+        <div className="finance-wealth-breakdown"><div><div style={{fontSize:10,color:C.muted}}>العملات المتاحة</div><b style={{fontSize:19}}>{currencyRows.length}</b></div><div><div style={{fontSize:10,color:C.muted}}>تحديث الأسعار</div><b style={{fontSize:13}}>حسب المصدر المتاح</b></div></div>
+      </section>
+      <div className="finance-page-intro"><div><h2>دليل العملات</h2><p>الأسعار المعروضة كما وردت من مصدر البيانات الحالي.</p></div><Pill>{currencyRows.length} عملة</Pill></div>
+      <div className="finance-currency-grid">{currencyRows.map((c,i)=><article className="finance-currency-card" key={c.currency||i}><span className="finance-currency-code">{c.currency||"—"}</span><span style={{display:"grid",gap:5,minWidth:0,flex:1}}><b style={{fontSize:12}}>{c.display_name||c.name||"عملة"}</b><span style={{fontSize:10,color:C.muted}}>سعر الصرف: {c.rate==null?"غير متاح":String(c.rate)}</span></span><Pill tone="positive">متاحة</Pill></article>)}</div>
     </>;
   }
 
