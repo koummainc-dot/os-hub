@@ -181,6 +181,8 @@ function PageHead({ eyebrow, title, subtitle, actions }) {
 }
 
 function Shell({ page, setPage, children, onAdd, onRefresh, hideBalances, setHideBalances, isDemo }) {
+  // OS Hub already owns the global application sidebar and mobile navigation.
+  // Finance must not render a second sidebar or a second fixed bottom bar.
   const primary = [
     ["dashboard", "لوحة القيادة", "⌂"],
     ["transactions", "الحركات والمدفوعات", "⇄"],
@@ -195,53 +197,57 @@ function Shell({ page, setPage, children, onAdd, onRefresh, hideBalances, setHid
     : ["wealth", "assets", "debts", "networth"].includes(page) ? "wealth"
     : ["settings", "accounts", "categories", "currencies", "fx", "context-tags"].includes(page) ? "settings"
     : ["family", "family-cash"].includes(page) ? "family" : page;
+
   return (
     <div className="finance-v2-root" dir="rtl">
       <style>{`
-        .finance-v2-root{min-height:100%;background:#F4F6F4;color:#17211D;font-family:inherit}
-        .finance-v2-layout{max-width:1600px;min-height:100vh;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) 236px;direction:rtl}
-        .finance-v2-sidebar{position:sticky;top:0;height:100vh;align-self:start;background:#fff;border-left:1px solid #E5EAE6;padding:24px 16px;display:flex;flex-direction:column;gap:28px;z-index:20}
-        .finance-v2-brand{display:flex;align-items:center;gap:11px;padding:2px 8px 18px;border-bottom:1px solid #EEF1EE}
-        .finance-v2-brandmark{width:42px;height:42px;border-radius:14px;background:linear-gradient(145deg,#176B4D,#238A66);color:#fff;display:grid;place-items:center;font-weight:950;font-size:19px;box-shadow:0 7px 18px rgba(23,107,77,.18)}
-        .finance-v2-nav{display:grid;gap:6px}
-        .finance-v2-nav button{display:flex;align-items:center;gap:12px;width:100%;border:1px solid transparent;background:transparent;color:#68756D;border-radius:12px;padding:12px 13px;text-align:right;font:inherit;font-size:13px;font-weight:750;cursor:pointer;transition:background .18s ease,color .18s ease,border-color .18s ease,transform .18s ease}
-        .finance-v2-nav button:hover{background:#F3F7F4;color:#176B4D;transform:translateX(-2px)}
-        .finance-v2-nav button.active{background:#EAF3ED;border-color:#DCEBE1;color:#176B4D;font-weight:900}
-        .finance-v2-navicon{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:#F3F5F3;font-size:15px}
-        .finance-v2-nav button.active .finance-v2-navicon{background:#D8EBDD}
-        .finance-v2-sidebar-foot{margin-top:auto;background:#F6F8F6;border:1px solid #E9EEEA;border-radius:13px;padding:13px;color:#6B756F;font-size:11px;line-height:1.8}
-        .finance-v2-main{min-width:0;padding:26px 32px 54px}
-        .finance-v2-mainhead{display:flex;justify-content:space-between;align-items:center;gap:16px;margin:0 auto 22px;max-width:1320px}
+        .finance-v2-root{width:100%;min-width:0;min-height:100%;background:#F4F6F4;color:#17211D;font-family:inherit}
+        .finance-v2-main{width:100%;min-width:0;max-width:1600px;margin:0 auto;padding:24px 28px 48px;box-sizing:border-box}
+        .finance-v2-mainhead{display:flex;justify-content:space-between;align-items:center;gap:16px;margin:0 auto 18px;max-width:1320px}
         .finance-v2-head-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-        .finance-v2-content{max-width:1320px;margin:0 auto;animation:financePageIn .24s ease both}
-        @keyframes financePageIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+        .finance-v2-sectionnav{display:flex;align-items:center;gap:6px;max-width:1320px;margin:0 auto 22px;padding:5px;background:#E9EEEA;border:1px solid #E2E9E3;border-radius:14px;overflow-x:auto;scrollbar-width:thin}
+        .finance-v2-sectionnav button{display:inline-flex;align-items:center;justify-content:center;gap:8px;flex:1 0 auto;min-height:42px;padding:9px 14px;border:1px solid transparent;border-radius:10px;background:transparent;color:#66736B;font:inherit;font-size:12px;font-weight:800;white-space:nowrap;cursor:pointer;transition:background .18s ease,color .18s ease,border-color .18s ease,box-shadow .18s ease}
+        .finance-v2-sectionnav button:hover{background:rgba(255,255,255,.65);color:#176B4D}
+        .finance-v2-sectionnav button.active{background:#fff;border-color:#E1E9E2;color:#176B4D;box-shadow:0 2px 7px rgba(24,44,32,.06)}
+        .finance-v2-sectionnav-icon{font-size:15px;line-height:1}
+        .finance-v2-content{max-width:1320px;min-width:0;margin:0 auto;animation:financePageIn .2s ease both}
+        @keyframes financePageIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
         .finance-v2-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
-        .finance-v2-two{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(300px,.75fr);gap:14px}
+        .finance-v2-two{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(280px,.75fr);gap:14px}
         .finance-v2-three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-        .finance-v2-topnav{overflow-x:auto}.finance-v2-mobile-nav{display:none}
         .finance-v2-content .finance-v2-grid>*,.finance-v2-content .finance-v2-two>*,.finance-v2-content .finance-v2-three>*{min-width:0}
         .finance-v2-content button,.finance-v2-content input,.finance-v2-content select{transition:border-color .16s ease,box-shadow .16s ease,background .16s ease}
-        .finance-v2-content button:focus-visible,.finance-v2-content input:focus-visible,.finance-v2-content select:focus-visible{outline:3px solid rgba(23,107,77,.2);outline-offset:2px}.finance-data-table tbody tr:hover{background:#F8FBF8}.finance-data-table tbody tr:last-child td{border-bottom:0}
-        @media(max-width:1100px){.finance-v2-layout{grid-template-columns:minmax(0,1fr) 210px}.finance-v2-main{padding:22px 20px 44px}.finance-v2-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.finance-v2-two{grid-template-columns:1fr}}
-        @media(max-width:760px){.finance-v2-layout{display:block;padding-bottom:82px}.finance-v2-sidebar{display:none}.finance-v2-main{padding:18px 14px 32px}.finance-v2-mainhead{align-items:flex-start;margin-bottom:16px}.finance-v2-mobile-nav{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:40;background:rgba(255,255,255,.96);backdrop-filter:blur(16px);border-top:1px solid #E5EAE6;padding:7px 5px calc(7px + env(safe-area-inset-bottom));justify-content:space-around;box-shadow:0 -8px 24px rgba(24,44,32,.06)}.finance-v2-mobile-nav button{display:grid;justify-items:center;gap:3px;min-width:0;flex:1;border:0;background:transparent;font-family:inherit;color:#78837C;font-size:9px;font-weight:800;padding:5px 2px}.finance-v2-mobile-nav button.active{color:#176B4D}.finance-v2-mobile-nav button.active .finance-v2-navicon{background:#E1F0E5;color:#176B4D}.finance-v2-mobile-nav .finance-v2-navicon{background:transparent;width:27px;height:24px;font-size:16px}}
-        @media(max-width:600px){.finance-dashboard-hero{grid-template-columns:1fr!important;padding:19px!important}.finance-dashboard-hero>div:nth-child(2){grid-template-columns:repeat(2,minmax(0,1fr))}}\n        @media(max-width:480px){.finance-v2-mainhead{gap:10px}.finance-v2-head-actions{gap:5px}.finance-v2-grid{gap:8px}.finance-v2-three{grid-template-columns:1fr}.finance-v2-content{min-width:0}}
-        @media(prefers-reduced-motion:reduce){.finance-v2-content,.finance-v2-nav button,.finance-v2-content button{animation:none!important;transition:none!important}}
+        .finance-v2-content button:focus-visible,.finance-v2-content input:focus-visible,.finance-v2-content select:focus-visible{outline:3px solid rgba(23,107,77,.2);outline-offset:2px}
+        .finance-data-table tbody tr:hover{background:#F8FBF8}
+        .finance-data-table tbody tr:last-child td{border-bottom:0}
+        @media(max-width:1100px){.finance-v2-main{padding:20px 18px 40px}.finance-v2-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.finance-v2-two{grid-template-columns:1fr}}
+        @media(max-width:760px){.finance-v2-main{padding:16px 12px 30px}.finance-v2-mainhead{align-items:flex-start;flex-direction:column;margin-bottom:14px}.finance-v2-sectionnav{margin-bottom:17px;gap:4px}.finance-v2-sectionnav button{padding:9px 11px;min-height:40px;font-size:11px}.finance-v2-head-actions{width:100%}}
+        @media(max-width:600px){.finance-dashboard-hero{grid-template-columns:1fr!important;padding:19px!important}.finance-dashboard-hero>div:nth-child(2){grid-template-columns:repeat(2,minmax(0,1fr))}}
+        @media(max-width:480px){.finance-v2-mainhead{gap:10px}.finance-v2-head-actions{gap:5px}.finance-v2-grid{gap:8px}.finance-v2-three{grid-template-columns:1fr}.finance-v2-content{min-width:0}}
+        @media(prefers-reduced-motion:reduce){.finance-v2-content,.finance-v2-sectionnav button,.finance-v2-content button{animation:none!important;transition:none!important}}
       `}</style>
-      <div className="finance-v2-layout">
-        <aside className="finance-v2-sidebar" aria-label="التنقل المالي">
-          <div className="finance-v2-brand"><div className="finance-v2-brandmark">₤</div><div><div style={{fontSize:10,color:C.muted,fontWeight:850,letterSpacing:".5px"}}>OS HUB</div><div style={{fontSize:17,fontWeight:950}}>الماليات</div></div></div>
-          <nav className="finance-v2-nav">{primary.map(([id,label,icon])=><button key={id} type="button" className={current===id?"active":""} aria-current={current===id?"page":undefined} onClick={()=>setPage(id)}><span className="finance-v2-navicon">{icon}</span><span>{label}</span>{current===id&&<span style={{marginRight:"auto",fontSize:17}}>‹</span>}</button>)}</nav>
-          <div className="finance-v2-sidebar-foot"><b style={{color:C.ink}}>مساحتك المالية</b><br/>كل الحسابات والحركات والتخطيط في مكان واحد، من نفس دفتر البيانات.</div>
-        </aside>
-        <main className="finance-v2-main">
-          <header className="finance-v2-mainhead">
-            <div><div style={{fontSize:10,color:C.green,fontWeight:900,letterSpacing:".4px"}}>OS HUB · FINANCE</div><div style={{fontSize:22,fontWeight:950,marginTop:3}}>{primary.find(x=>x[0]===current)?.[1]||"الماليات"}</div></div>
-            <div className="finance-v2-head-actions">{isDemo&&<Pill tone="warning">وضع تجريبي</Pill>}<button type="button" onClick={()=>setHideBalances(!hideBalances)} style={{border:"1px solid "+C.line,background:C.surface,borderRadius:11,padding:"9px 11px",fontFamily:"inherit",fontSize:11,fontWeight:800,color:C.muted,cursor:"pointer"}}>{hideBalances?"إظهار الأرصدة":"إخفاء الأرصدة"}</button><Button secondary onClick={onRefresh}>↻ تحديث</Button><Button onClick={onAdd}>＋ إضافة</Button></div>
-          </header>
-          <div className="finance-v2-content" key={page}>{children}</div>
-        </main>
-      </div>
-      <nav className="finance-v2-mobile-nav" aria-label="التنقل المالي">{primary.map(([id,label,icon])=><button key={id} type="button" className={current===id?"active":""} aria-current={current===id?"page":undefined} onClick={()=>setPage(id)}><span className="finance-v2-navicon">{icon}</span><span>{label==="الحركات والمدفوعات"?"الحركات":label}</span></button>)}</nav>
+      <main className="finance-v2-main">
+        <header className="finance-v2-mainhead">
+          <div>
+            <div style={{fontSize:10,color:C.green,fontWeight:900,letterSpacing:".4px"}}>OS HUB · FINANCE</div>
+            <div style={{fontSize:22,fontWeight:950,marginTop:3}}>{primary.find(x=>x[0]===current)?.[1]||"الماليات"}</div>
+          </div>
+          <div className="finance-v2-head-actions">
+            {isDemo&&<Pill tone="warning">وضع تجريبي</Pill>}
+            <button type="button" onClick={()=>setHideBalances(!hideBalances)} style={{border:"1px solid "+C.line,background:C.surface,borderRadius:11,padding:"9px 11px",fontFamily:"inherit",fontSize:11,fontWeight:800,color:C.muted,cursor:"pointer"}}>{hideBalances?"إظهار الأرصدة":"إخفاء الأرصدة"}</button>
+            <Button secondary onClick={onRefresh}>↻ تحديث</Button>
+            <Button onClick={onAdd}>＋ إضافة</Button>
+          </div>
+        </header>
+        <nav className="finance-v2-sectionnav" aria-label="أقسام الماليات">
+          {primary.map(([id,label,icon])=>(
+            <button key={id} type="button" className={current===id?"active":""} aria-current={current===id?"page":undefined} onClick={()=>setPage(id)}>
+              <span className="finance-v2-sectionnav-icon">{icon}</span><span>{label}</span>
+            </button>
+          ))}
+        </nav>
+        <div className="finance-v2-content" key={page}>{children}</div>
+      </main>
     </div>
   );
 }
