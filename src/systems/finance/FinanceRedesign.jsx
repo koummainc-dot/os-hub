@@ -181,71 +181,66 @@ function PageHead({ eyebrow, title, subtitle, actions }) {
 
 function Shell({ page, setPage, children, onAdd, onRefresh, hideBalances, setHideBalances, isDemo }) {
   const primary = [
-    ["dashboard", "نظرة عامة"],
-    ["transactions", "الحركات"],
-    ["budgets", "التخطيط"],
-    ["settings", "الإعدادات المالية"],
-    ["family", "الأسرة"],
+    ["dashboard", "لوحة القيادة", "⌂"],
+    ["transactions", "الحركات والمدفوعات", "⇄"],
+    ["planning", "التخطيط", "◫"],
+    ["wealth", "الثروة", "◈"],
+    ["family", "العائلة", "♧"],
+    ["settings", "الإعدادات", "⚙"],
   ];
   const current = page === "dashboard" ? "dashboard"
     : ["transactions", "recurring", "inbox"].includes(page) ? "transactions"
-    : ["planning", "budgets", "goals", "reports", "wealth", "projects"].includes(page) ? "planning"
-    : ["settings", "accounts", "categories", "currencies", "recurring", "context-tags"].includes(page) ? "settings" : page;
-
+    : ["planning", "budgets", "goals", "reports"].includes(page) ? "planning"
+    : ["wealth", "assets", "debts", "networth"].includes(page) ? "wealth"
+    : ["settings", "accounts", "categories", "currencies", "fx", "context-tags"].includes(page) ? "settings"
+    : ["family", "family-cash"].includes(page) ? "family" : page;
   return (
-    <div dir="rtl" style={{ minHeight: "100%", background: C.bg, color: C.ink, fontFamily: "inherit" }}>
+    <div className="finance-v2-root" dir="rtl">
       <style>{`
-        .finance-v2 { max-width: 1440px; margin: 0 auto; padding: 28px 34px 80px; }
-        .finance-v2-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; }
-        .finance-v2-two { display:grid; grid-template-columns:minmax(0,1.45fr) minmax(320px,.75fr); gap:12px; }
-        .finance-v2-three { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
-        .finance-v2-mobile-nav { display:none; }
-        @media(max-width:980px){.finance-v2-grid{grid-template-columns:repeat(2,minmax(0,1fr));}.finance-v2-two{grid-template-columns:1fr}.finance-v2-three{grid-template-columns:1fr}}
-        @media(max-width:640px){.finance-v2{padding:18px 14px 86px}.finance-v2-grid{grid-template-columns:1fr 1fr;gap:8px}.finance-v2-three{grid-template-columns:1fr}.finance-v2-topnav{overflow-x:auto}.finance-v2-mobile-nav{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:40;background:rgba(255,255,255,.96);border-top:1px solid #E5E7E3;padding:8px 8px calc(8px + env(safe-area-inset-bottom));justify-content:space-around}.finance-v2-mobile-nav button{border:0;background:transparent;font-family:inherit;color:#6B756F;font-size:10px;font-weight:800}.finance-v2-mobile-nav button.active{color:#176B4D}.finance-v2-desktop-only{display:block}}
-        @media(max-width:640px){.finance-v2-desktop-only{display:none}}
+        .finance-v2-root{min-height:100%;background:#F4F6F4;color:#17211D;font-family:inherit}
+        .finance-v2-layout{max-width:1600px;min-height:100vh;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) 236px;direction:rtl}
+        .finance-v2-sidebar{position:sticky;top:0;height:100vh;align-self:start;background:#fff;border-left:1px solid #E5EAE6;padding:24px 16px;display:flex;flex-direction:column;gap:28px;z-index:20}
+        .finance-v2-brand{display:flex;align-items:center;gap:11px;padding:2px 8px 18px;border-bottom:1px solid #EEF1EE}
+        .finance-v2-brandmark{width:42px;height:42px;border-radius:14px;background:linear-gradient(145deg,#176B4D,#238A66);color:#fff;display:grid;place-items:center;font-weight:950;font-size:19px;box-shadow:0 7px 18px rgba(23,107,77,.18)}
+        .finance-v2-nav{display:grid;gap:6px}
+        .finance-v2-nav button{display:flex;align-items:center;gap:12px;width:100%;border:1px solid transparent;background:transparent;color:#68756D;border-radius:12px;padding:12px 13px;text-align:right;font:inherit;font-size:13px;font-weight:750;cursor:pointer;transition:background .18s ease,color .18s ease,border-color .18s ease,transform .18s ease}
+        .finance-v2-nav button:hover{background:#F3F7F4;color:#176B4D;transform:translateX(-2px)}
+        .finance-v2-nav button.active{background:#EAF3ED;border-color:#DCEBE1;color:#176B4D;font-weight:900}
+        .finance-v2-navicon{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:#F3F5F3;font-size:15px}
+        .finance-v2-nav button.active .finance-v2-navicon{background:#D8EBDD}
+        .finance-v2-sidebar-foot{margin-top:auto;background:#F6F8F6;border:1px solid #E9EEEA;border-radius:13px;padding:13px;color:#6B756F;font-size:11px;line-height:1.8}
+        .finance-v2-main{min-width:0;padding:26px 32px 54px}
+        .finance-v2-mainhead{display:flex;justify-content:space-between;align-items:center;gap:16px;margin:0 auto 22px;max-width:1320px}
+        .finance-v2-head-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+        .finance-v2-content{max-width:1320px;margin:0 auto;animation:financePageIn .24s ease both}
+        @keyframes financePageIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+        .finance-v2-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+        .finance-v2-two{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(300px,.75fr);gap:14px}
+        .finance-v2-three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+        .finance-v2-topnav{overflow-x:auto}.finance-v2-mobile-nav{display:none}
+        .finance-v2-content .finance-v2-grid>*,.finance-v2-content .finance-v2-two>*,.finance-v2-content .finance-v2-three>*{min-width:0}
+        .finance-v2-content button,.finance-v2-content input,.finance-v2-content select{transition:border-color .16s ease,box-shadow .16s ease,background .16s ease}
+        .finance-v2-content button:focus-visible,.finance-v2-content input:focus-visible,.finance-v2-content select:focus-visible{outline:3px solid rgba(23,107,77,.2);outline-offset:2px}
+        @media(max-width:1100px){.finance-v2-layout{grid-template-columns:minmax(0,1fr) 210px}.finance-v2-main{padding:22px 20px 44px}.finance-v2-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.finance-v2-two{grid-template-columns:1fr}}
+        @media(max-width:760px){.finance-v2-layout{display:block;padding-bottom:82px}.finance-v2-sidebar{display:none}.finance-v2-main{padding:18px 14px 32px}.finance-v2-mainhead{align-items:flex-start;margin-bottom:16px}.finance-v2-mobile-nav{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:40;background:rgba(255,255,255,.96);backdrop-filter:blur(16px);border-top:1px solid #E5EAE6;padding:7px 5px calc(7px + env(safe-area-inset-bottom));justify-content:space-around;box-shadow:0 -8px 24px rgba(24,44,32,.06)}.finance-v2-mobile-nav button{display:grid;justify-items:center;gap:3px;min-width:0;flex:1;border:0;background:transparent;font-family:inherit;color:#78837C;font-size:9px;font-weight:800;padding:5px 2px}.finance-v2-mobile-nav button.active{color:#176B4D}.finance-v2-mobile-nav button.active .finance-v2-navicon{background:#E1F0E5;color:#176B4D}.finance-v2-mobile-nav .finance-v2-navicon{background:transparent;width:27px;height:24px;font-size:16px}}
+        @media(max-width:480px){.finance-v2-mainhead{gap:10px}.finance-v2-head-actions{gap:5px}.finance-v2-grid{gap:8px}.finance-v2-three{grid-template-columns:1fr}.finance-v2-content{min-width:0}}
+        @media(prefers-reduced-motion:reduce){.finance-v2-content,.finance-v2-nav button,.finance-v2-content button{animation:none!important;transition:none!important}}
       `}</style>
-      <div className="finance-v2">
-        <header style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 16, marginBottom: 16 }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-            <div style={{ width: 38, height: 38, borderRadius: 12, background: C.green, color: "#fff", display: "grid", placeItems: "center", fontWeight: 950 }}>₤</div>
-            <div>
-              <div style={{ fontSize: 10, color: C.muted, fontWeight: 800 }}>OS HUB · FINANCE</div>
-              <div style={{ fontSize: 17, fontWeight: 950 }}>الماليات</div>
-            </div>
-          </div>
-          <div style={{ display: "flex", gap: 7, alignItems: "center" }}>
-            <button type="button" onClick={() => setHideBalances(!hideBalances)} style={{ border: "1px solid " + C.line, background: C.surface, borderRadius: 10, padding: "8px 10px", fontFamily: "inherit", fontSize: 11, fontWeight: 800, color: C.muted }}>
-              {hideBalances ? "إظهار الأرصدة" : "إخفاء الأرصدة"}
-            </button>
-            <Button secondary onClick={onRefresh}>↻ تحديث</Button>
-            <Button onClick={onAdd}>＋ حركة</Button>
-          </div>
-        </header>
-
-        <nav className="finance-v2-topnav" style={{ display: "flex", gap: 4, padding: 4, background: "#E9EAE6", borderRadius: 13, marginBottom: 12 }}>
-          {primary.map(([id, label]) => (
-            <button key={id} type="button" onClick={() => setPage(id)} style={{ flex: "1 0 auto", border: 0, borderRadius: 10, background: current === id ? C.surface : "transparent", color: current === id ? C.ink : C.muted, boxShadow: current === id ? "0 1px 4px rgba(0,0,0,.07)" : "none", padding: "10px 13px", fontFamily: "inherit", fontSize: 11, fontWeight: 900, cursor: "pointer" }}>{label}</button>
-          ))}
-        </nav>
-
-        <div style={{ display: "flex", gap: 6, alignItems: "center", marginBottom: 18, flexWrap: "wrap" }}>
-          <Pill tone="positive">الدفتر: شخصي</Pill>
-          <button type="button" onClick={() => setPage("dashboard")} style={{border:"1px solid "+C.line,background:C.surface,borderRadius:999,padding:"5px 10px",fontFamily:"inherit",fontSize:10,fontWeight:800,color:C.muted,cursor:"pointer"}}>مشاريع</button>
-          <button type="button" onClick={() => setPage("dashboard")} style={{border:"1px solid "+C.line,background:C.surface,borderRadius:999,padding:"5px 10px",fontFamily:"inherit",fontSize:10,fontWeight:800,color:C.muted,cursor:"pointer"}}>الكل</button>
-          {isDemo && <Pill tone="warning">وضع تجريبي</Pill>}
-        </div>
-
-        {children}
+      <div className="finance-v2-layout">
+        <aside className="finance-v2-sidebar" aria-label="التنقل المالي">
+          <div className="finance-v2-brand"><div className="finance-v2-brandmark">₤</div><div><div style={{fontSize:10,color:C.muted,fontWeight:850,letterSpacing:".5px"}}>OS HUB</div><div style={{fontSize:17,fontWeight:950}}>الماليات</div></div></div>
+          <nav className="finance-v2-nav">{primary.map(([id,label,icon])=><button key={id} type="button" className={current===id?"active":""} aria-current={current===id?"page":undefined} onClick={()=>setPage(id)}><span className="finance-v2-navicon">{icon}</span><span>{label}</span>{current===id&&<span style={{marginRight:"auto",fontSize:17}}>‹</span>}</button>)}</nav>
+          <div className="finance-v2-sidebar-foot"><b style={{color:C.ink}}>مساحتك المالية</b><br/>كل الحسابات والحركات والتخطيط في مكان واحد، من نفس دفتر البيانات.</div>
+        </aside>
+        <main className="finance-v2-main">
+          <header className="finance-v2-mainhead">
+            <div><div style={{fontSize:10,color:C.green,fontWeight:900,letterSpacing:".4px"}}>OS HUB · FINANCE</div><div style={{fontSize:22,fontWeight:950,marginTop:3}}>{primary.find(x=>x[0]===current)?.[1]||"الماليات"}</div></div>
+            <div className="finance-v2-head-actions">{isDemo&&<Pill tone="warning">وضع تجريبي</Pill>}<button type="button" onClick={()=>setHideBalances(!hideBalances)} style={{border:"1px solid "+C.line,background:C.surface,borderRadius:11,padding:"9px 11px",fontFamily:"inherit",fontSize:11,fontWeight:800,color:C.muted,cursor:"pointer"}}>{hideBalances?"إظهار الأرصدة":"إخفاء الأرصدة"}</button><Button secondary onClick={onRefresh}>↻ تحديث</Button><Button onClick={onAdd}>＋ إضافة</Button></div>
+          </header>
+          <div className="finance-v2-content" key={page}>{children}</div>
+        </main>
       </div>
-
-      <nav className="finance-v2-mobile-nav">
-        {primary.map(([id,label]) => (
-          <button key={id} type="button" className={current === id ? "active" : ""} onClick={() => setPage(id)}>
-            <div style={{fontSize:15,marginBottom:2}}>{id==="dashboard"?"⌂":id==="transactions"?"≡":id==="family"?"👪":id==="planning"?"◫":"⚙"}</div>
-            {label}
-          </button>
-        ))}
-      </nav>
+      <nav className="finance-v2-mobile-nav" aria-label="التنقل المالي">{primary.map(([id,label,icon])=><button key={id} type="button" className={current===id?"active":""} aria-current={current===id?"page":undefined} onClick={()=>setPage(id)}><span className="finance-v2-navicon">{icon}</span><span>{label==="الحركات والمدفوعات"?"الحركات":label}</span></button>)}</nav>
     </div>
   );
 }
@@ -464,8 +459,9 @@ export default function FinanceRedesign({
     setPage?.(id);
   }, [setPage]);
   const activePage = internalPage || page || "dashboard";
-  const [planningTab, setPlanningTab] = React.useState(activePage === "goals" ? "goals" : activePage === "reports" ? "reports" : activePage === "assets" ? "investments" : activePage === "debts" ? "debts" : "overview");
+  const [planningTab, setPlanningTab] = React.useState(activePage === "goals" ? "goals" : activePage === "reports" ? "reports" : "budgets");
   const [wealthTab, setWealthTab] = React.useState(page === "assets" ? "investments" : page === "debts" ? "debts" : "overview");
+  React.useEffect(() => { if (page === "assets") setWealthTab("investments"); else if (page === "debts") setWealthTab("debts"); else if (page === "wealth" || page === "networth") setWealthTab("overview"); if (page === "budgets") setPlanningTab("budgets"); else if (page === "goals") setPlanningTab("goals"); else if (page === "reports") setPlanningTab("reports"); }, [page]);
   const [familyTab, setFamilyTab] = React.useState(page === "family-cash" ? "allocations" : "overview");
   const [txTab, setTxTab] = React.useState("all");
   const [txSearch, setTxSearch] = React.useState("");
@@ -563,7 +559,7 @@ export default function FinanceRedesign({
         <Card>
           <div style={{display:"flex",justifyContent:"space-between",gap:10,alignItems:"center",marginBottom:14}}>
             <div><h2 style={{margin:0,fontSize:15}}>صافي الثروة · سجل اللقطات</h2><div style={{color:C.muted,fontSize:10,marginTop:4}}>اللقطات المحفوظة فقط؛ لا يتم توليد تاريخ تقديري</div></div>
-            <Button secondary onClick={()=>{setPlanningTab("wealth");navigate("planning");}}>فتح الثروة ←</Button>
+            <Button secondary onClick={()=>navigate("wealth")}>فتح الثروة ←</Button>
           </div>
           {snapshotRows.length?<div style={{height:170,display:"flex",alignItems:"flex-end",gap:7,padding:"12px 4px",borderBottom:"1px solid "+C.line}}>
             {snapshotRows.map((point,i)=>{const value=Number(point.value_base),height=12+((value-snapshotMin)/snapshotRange)*78;return <div key={point.id||point.snapshot_at} title={new Date(point.snapshot_at).toLocaleDateString("ar-EG")+": "+displayMoney(value,point.base_currency||baseCurrency)} style={{flex:1,minWidth:5,height:height+"%",background:i===snapshotRows.length-1?C.green:"#D7E5DC",borderRadius:"6px 6px 0 0"}}/>;})}
@@ -807,8 +803,8 @@ function transactionsPage() {
   }
 
   function planningPage() {
-    const title = planningTab === "budgets" ? "الميزانيات" : planningTab === "goals" ? "الأهداف المالية" : planningTab === "overview" ? "نظرة عامة" : planningTab === "investments" ? "الاستثمارات" : planningTab === "debts" ? "الديون" : "التقارير";
-    const subtitle = planningTab === "budgets" ? "راقب حدود الإنفاق والمصروف الفعلي من نفس مصدر الحركات." : planningTab === "goals" ? "اربط الادخار والتقدم المالي بأهدافك دون إنشاء دفتر منفصل." : planningTab === "overview" ? "صافي الثروة والأصول والديون والسيولة في نظرة واحدة." : planningTab === "investments" ? "الأصول والاستثمارات المسجلة في نفس دفتر الماليات." : planningTab === "debts" ? "الديون والأقساط والالتزامات الحالية." : "تقارير الماليات تُقرأ من نفس الحركات والأرصدة، ولا تنشئ مصدر حقيقة آخر.";
+    const title = planningTab === "budgets" ? "الميزانيات" : planningTab === "goals" ? "الأهداف المالية" : "التقارير";
+    const subtitle = planningTab === "budgets" ? "خطط للإنفاق وتابع الفعلي والمتبقي لكل فئة." : planningTab === "goals" ? "تابع أهداف الادخار والتقدم المالي من نفس دفتر الماليات." : "حلّل الدخل والمصروف والتدفقات من بياناتك الفعلية.";
     return <>
       <PageHead
         eyebrow="الماليات · التخطيط"
@@ -820,13 +816,12 @@ function transactionsPage() {
             ? <Button secondary onClick={actions.onExport}>تصدير</Button>
              : <Button onClick={()=>setAutoOpenAddType("goal")}>＋ إضافة هدف</Button>}
       />
-      <Segmented items={[["budgets","الميزانيات"],["goals","الأهداف المالية"],["overview","نظرة عامة"],["investments","الاستثمارات"],["debts","الديون"],["reports","التقارير"]]} value={planningTab} onChange={value=>{setPlanningTab(value);navigate("planning");}}/>
+      <Segmented items={[["budgets","الميزانيات"],["goals","الأهداف المالية"],["reports","التقارير"]]} value={planningTab} onChange={value=>{setPlanningTab(value);navigate("planning");}}/>
       {planningTab==="budgets" && budgetsPage()}
       {planningTab==="goals" && (legacyGoals ? React.cloneElement(legacyGoals,{openCreate:autoOpenAddType==="goal",onCreateHandled:()=>setAutoOpenAddType(""),onRequestAdd:()=>setAutoOpenAddType("goal")}) : <Card style={{marginTop:12}}>
         <h2 style={{marginTop:0,fontSize:15}}>الأهداف المالية</h2>
         <Table columns={[["name","الهدف"],["type","النوع"],["progress","التقدم"],["target","المستهدف"],["status","الحالة"]]} rows={goals.map((g,i)=>({id:g.id||i,name:g.name,type:g.goal_type||"ادخار",progress:<div style={{minWidth:130}}><Progress value={g.current_amount||g.progress||0} max={g.target_amount||g.target||1}/></div>,target:displayMoney(g.target_amount||g.target||0,g.currency||baseCurrency),status:<Pill tone="positive">في المسار</Pill>}))}/>
       </Card>)}
-      {(planningTab==="overview" || planningTab==="investments" || planningTab==="debts") && wealthPage(planningTab)}
       {planningTab==="reports" && <div style={{display:"grid",gap:14}}>
         {legacyReports || <Card style={{marginTop:12}}>
           <div style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}>
@@ -861,13 +856,13 @@ function transactionsPage() {
   const pageNode = activePage==="dashboard" ? dashboard()
     : activePage==="transactions" || activePage==="inbox" || activePage==="recurring" ? transactionsPage()
     : activePage==="projects" ? (legacyProjects || fallback())
-    : activePage==="planning" || activePage==="budgets" || activePage==="goals" || activePage==="reports" || activePage==="wealth" || activePage==="assets" || activePage==="debts" ? planningPage()
+    : activePage==="planning" || activePage==="budgets" || activePage==="goals" || activePage==="reports" ? planningPage()
+    : activePage==="wealth" || activePage==="assets" || activePage==="debts" || activePage==="networth" ? wealthPage()
     : activePage==="settings" ? settingsPage()
     : activePage==="accounts" ? accountsPage()
     : activePage==="categories" ? categoriesPage()
     : activePage==="fx" || activePage==="currencies" ? (legacyCurrencies || currenciesPage())
     : activePage==="context-tags" ? contextTagsPage()
-    : activePage==="assets" || activePage==="debts" ? wealthPage()
     : ["family","family-cash"].includes(activePage) ? <><Segmented items={[["family","مركز الأسرة"],["family-cash","العُهد ومصروفات الأفراد"]]} value={activePage} onChange={value=>navigate(value)}/>{activePage==="family"?(legacyFamily||fallback()):(legacyFamilyCash||fallback())}</>
     : activePage==="projects" ? (legacyProjects || fallback())
     : fallback();
