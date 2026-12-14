@@ -593,6 +593,13 @@ export default function FinanceRedesign({
       const rows=posted.filter(t=>(t.local_date||"").slice(0,7)===key);
       return {key,income:rows.filter(t=>t.type==="Income").reduce((sum,t)=>sum+Number(t.base_amount||t.amount||0),0),expense:rows.filter(t=>t.type==="Expense").reduce((sum,t)=>sum+Number(t.base_amount||t.amount||0),0),count:rows.length};
     });
+    const expenseByCategory = posted.filter(t=>t.type==="Expense").reduce((groups,t)=>{
+      const category=categories.find(c=>c.id===t.category_id);
+      const label=category?.name||"بدون تصنيف";
+      groups[label]=(groups[label]||0)+Number(t.base_amount||t.amount||0);
+      return groups;
+    },{});
+    const expenseBreakdown=Object.entries(expenseByCategory).map(([label,value])=>({label,value})).sort((a,b)=>b.value-a.value).slice(0,6);
     const snapshotRows=[...netWorthSnapshots].sort((a,b)=>new Date(a.snapshot_at)-new Date(b.snapshot_at)).slice(-12);
     const snapshotValues=snapshotRows.map(x=>Number(x.value_base)).filter(Number.isFinite);
     const snapshotMin=snapshotValues.length?Math.min(...snapshotValues):0,snapshotMax=snapshotValues.length?Math.max(...snapshotValues):0,snapshotRange=Math.max(1,snapshotMax-snapshotMin);
@@ -668,11 +675,14 @@ export default function FinanceRedesign({
             <Stat label="المصروف المسجل" value={displayMoney(periodExpense)} note={"صافي التدفق "+displayMoney(periodIncome-periodExpense)} tone="negative"/>
           </div>
           <div style={{marginTop:14}}>
-            <div style={{fontSize:11,fontWeight:800,marginBottom:8}}>الدخل والمصروف · آخر 12 شهرًا</div>
-            {monthlyFlows.some(x=>x.count>0)?<div style={{height:112,display:"flex",alignItems:"flex-end",gap:5,borderBottom:"1px solid "+C.line,padding:"8px 2px"}}>
-              {monthlyFlows.map(point=>{const max=Math.max(1,...monthlyFlows.flatMap(x=>[x.income,x.expense]));return <div key={point.key} title={point.key+" · دخل "+displayMoney(point.income)+" · مصروف "+displayMoney(point.expense)} style={{flex:1,display:"flex",alignItems:"flex-end",justifyContent:"center",gap:2,height:"100%"}}><div style={{width:"45%",height:Math.max(point.income?4:0,point.income/max*100)+"%",background:C.green,borderRadius:"4px 4px 0 0"}}/><div style={{width:"45%",height:Math.max(point.expense?4:0,point.expense/max*100)+"%",background:"#D7A59D",borderRadius:"4px 4px 0 0"}}/></div>;})}
-            </div>:<div style={{padding:16,textAlign:"center",color:C.muted,fontSize:11}}>لا توجد حركات منشورة ضمن البيانات المحمّلة لعرض الرسم.</div>}
-            <div style={{display:"flex",gap:14,marginTop:7,fontSize:10,color:C.muted}}><span>● الدخل</span><span style={{color:"#B42318"}}>● المصروف</span><span>المصدر: آخر 150 حركة محمّلة</span></div>
+            <FinanceChart
+              title="التدفق النقدي · آخر 12 شهرًا"
+              variant="trend"
+              rows={monthlyFlows.filter(point=>point.count>0).map(point=>({key:point.key,label:new Date(point.key+"-15T12:00:00").toLocaleDateString("ar-EG",{month:"short"}),income:point.income,expense:point.expense}))}
+              valueLabel={value=>displayMoney(value)}
+              empty="لا توجد حركات منشورة ضمن البيانات المحمّلة لعرض الرسم."
+            />
+            <div style={{fontSize:9,color:C.muted,marginTop:7}}>المصدر: الحركات المنشورة المحمّلة في دفتر الماليات فقط.</div>
           </div>
         </Card>
         <Card>
@@ -680,6 +690,10 @@ export default function FinanceRedesign({
           {upcoming.length?upcoming.map(r=><div key={r.id} style={{display:"flex",justifyContent:"space-between",gap:10,padding:"11px 0",borderTop:"1px solid "+C.line,fontSize:11}}><div><b>{r.name||"دفعة متكررة"}</b><div style={{color:C.muted,marginTop:3}}>{r.next_payment_date} · {r.frequency||"—"}</div></div><b style={{color:r.type==="Income"?C.green:C.ink,whiteSpace:"nowrap"}}>{r.type==="Income"?"+":"−"}{displayMoney(r.amount,r.currency||baseCurrency)}</b></div>):<div style={{padding:24,textAlign:"center",color:C.muted,fontSize:12}}>لا توجد مدفوعات أو إيرادات متكررة قادمة مسجلة.</div>}
           <div style={{display:"flex",justifyContent:"flex-end",marginTop:10}}><Button secondary onClick={()=>setPage("recurring")}>فتح المتكرر ←</Button></div>
         </Card>
+      </div>
+      <div className="finance-v2-two" style={{marginTop:12}}>
+        <FinanceChart title="توزيع المصروفات حسب التصنيف" variant="donut" rows={expenseBreakdown} valueLabel={value=>displayMoney(value)} empty="لا توجد مصروفات منشورة كافية لعرض التوزيع." note="من الحركات المنشورة"/>
+        <FinanceChart title="مكونات السيولة والثروة" rows={[{label:"السيولة",value:balanceTotal},{label:"الأصول",value:Number(netWorth?.assets_total||0)},{label:"الالتزامات",value:Number(netWorth?.payables_total||0),color:"#C46B62"}].filter(row=>row.value>0)} valueLabel={value=>displayMoney(value)} empty="لا توجد قيم مالية متاحة للمقارنة."/>
       </div>
       <Card style={{marginTop:12}}>
         <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:12}}><div><h2 style={{margin:0,fontSize:15}}>آخر الحركات</h2><div style={{color:C.muted,fontSize:10,marginTop:4}}>نفس مصدر الحقيقة الذي يظهر في دفتر الحركات</div></div><Button secondary onClick={()=>setPage("transactions")}>فتح الحركات ←</Button></div>
