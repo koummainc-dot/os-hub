@@ -632,11 +632,18 @@ function transactionsPage() {
       (!txSearch||[t.name,t.merchant,t.notes].filter(Boolean).join(" ").toLowerCase().includes(txSearch.trim().toLowerCase()))
     );
     const counts=[{label:"مصروف",value:rows.filter(t=>t.type==="Expense").length},{label:"دخل",value:rows.filter(t=>t.type==="Income").length},{label:"تحويل",value:rows.filter(t=>t.type==="Transfer").length}].filter(x=>x.value>0);
+    const totalByType = type => rows.filter(t=>t.type===type).reduce((sum,t)=>sum+Number(t.base_amount||t.amount||0),0);
+    const incomeTotal=totalByType("Income"), expenseTotal=totalByType("Expense"), transferTotal=totalByType("Transfer");
     return <>
-      <PageHead eyebrow="الماليات · الحركات" title="الحركات والمدفوعات" subtitle="الحركات اليومية والمتكررة والاشتراكات في مساحة واحدة، مع نفس دفتر الحسابات." actions={<Button onClick={()=>{setTransactionDraft(createTransactionDraft(baseCurrency));setTransactionSplitMode(false);setTransactionSplitRows([{category_id:"",amount:""},{category_id:"",amount:""}]);setShowTransactionForm(true);}}>＋ إضافة حركة</Button>} />
+      <PageHead eyebrow="الماليات · الحركات" title="الحركات والمدفوعات" subtitle="سجل واحد واضح للدخل والمصروفات والتحويلات والمدفوعات المتكررة." actions={<Button onClick={()=>{setTransactionDraft(createTransactionDraft(baseCurrency));setTransactionSplitMode(false);setTransactionSplitRows([{category_id:"",amount:""},{category_id:"",amount:""}]);setShowTransactionForm(true);}}>＋ إضافة حركة</Button>} />
       <Segmented items={[["ledger","الحركات"],["recurring","المتكرر والاشتراكات"]]} value={txSubTab} onChange={setTxSubTab}/>
       {txSubTab === "recurring" ? (legacyRecurring ? React.cloneElement(legacyRecurring,{openCreate:autoOpenAddType==="recurring",onCreateHandled:()=>setAutoOpenAddType(""),onRequestAdd:()=>setAutoOpenAddType("recurring")}) : <Card style={{marginTop:12}}>قسم المتكرر غير متصل حاليًا.</Card>) : <>
-        <Card style={{marginTop:12}}>
+        <div className="finance-v2-three" style={{marginTop:14}}>
+          <Stat label="إجمالي الدخل" value={displayMoney(incomeTotal)} note={rows.filter(t=>t.type==="Income").length+" حركة"} tone="positive"/>
+          <Stat label="إجمالي المصروفات" value={displayMoney(expenseTotal)} note={rows.filter(t=>t.type==="Expense").length+" حركة"} tone="negative"/>
+          <Stat label="إجمالي التحويلات" value={displayMoney(transferTotal)} note={rows.filter(t=>t.type==="Transfer").length+" حركة"} />
+        </div>
+        <Card style={{marginTop:14}}>
           <div style={{display:"flex",gap:8,alignItems:"center",justifyContent:"space-between",flexWrap:"wrap",marginBottom:14}}>
             <Segmented items={[["all","الكل"],["expense","مصروف"],["income","دخل"],["review","تحتاج مراجعة"]]} value={txTab} onChange={setTxTab}/>
             <Pill>{rows.length} حركة</Pill>
