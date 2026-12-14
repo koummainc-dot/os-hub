@@ -919,38 +919,33 @@ function transactionsPage() {
     const title = planningTab === "budgets" ? "الميزانيات" : planningTab === "goals" ? "الأهداف المالية" : "التقارير";
     const subtitle = planningTab === "budgets" ? "خطط للإنفاق وتابع الفعلي والمتبقي لكل فئة." : planningTab === "goals" ? "تابع أهداف الادخار والتقدم المالي من نفس دفتر الماليات." : "حلّل الدخل والمصروف والتدفقات من بياناتك الفعلية.";
     return <>
-      <PageHead
-        eyebrow="الماليات · التخطيط"
-        title={title}
-        subtitle={subtitle}
+      <PageHead eyebrow="الماليات · التخطيط" title={title} subtitle={subtitle}
         actions={planningTab === "budgets"
           ? <><Button secondary onClick={actions.onRollover}>نسخ من الشهر السابق</Button><Button onClick={()=>{setBudgetSaveError("");setShowBudgetForm(true);}}>＋ إضافة ميزانية</Button></>
-          : planningTab === "reports"
-            ? <Button secondary onClick={actions.onExport}>تصدير</Button>
-             : <Button onClick={()=>setAutoOpenAddType("goal")}>＋ إضافة هدف</Button>}
+          : planningTab === "reports" ? <Button secondary onClick={actions.onExport}>تصدير</Button> : <Button onClick={()=>setAutoOpenAddType("goal")}>＋ إضافة هدف</Button>}
       />
       <Segmented items={[["budgets","الميزانيات"],["goals","الأهداف المالية"],["reports","التقارير"]]} value={planningTab} onChange={value=>{setPlanningTab(value);navigate("planning");}}/>
       {planningTab==="budgets" && budgetsPage()}
-      {planningTab==="goals" && (legacyGoals ? React.cloneElement(legacyGoals,{openCreate:autoOpenAddType==="goal",onCreateHandled:()=>setAutoOpenAddType(""),onRequestAdd:()=>setAutoOpenAddType("goal")}) : <Card style={{marginTop:12}}>
-        <h2 style={{marginTop:0,fontSize:15}}>الأهداف المالية</h2>
-        <Table columns={[["name","الهدف"],["type","النوع"],["progress","التقدم"],["target","المستهدف"],["status","الحالة"]]} rows={goals.map((g,i)=>({id:g.id||i,name:g.name,type:g.goal_type||"ادخار",progress:<div style={{minWidth:130}}><Progress value={g.current_amount||g.progress||0} max={g.target_amount||g.target||1}/></div>,target:displayMoney(g.target_amount||g.target||0,g.currency||baseCurrency),status:<Pill tone="positive">في المسار</Pill>}))}/>
-      </Card>)}
-      {planningTab==="reports" && <div style={{display:"grid",gap:14}}>
-        {legacyReports || <Card style={{marginTop:12}}>
-          <div style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}>
-            <div><h2 style={{margin:0,fontSize:15}}>مركز التقارير</h2><div style={{color:C.muted,fontSize:10,marginTop:4}}>دخل مقابل مصروف · الأداء · التنوع · الدخل المستقبلي</div></div>
-            <Pill tone="positive">من نفس دفتر الحركات</Pill>
-          </div>
-          <div className="finance-v2-three" style={{marginTop:14}}>
-            <Stat label="الدخل" value={displayMoney(income)} tone="positive"/>
-            <Stat label="المصروف" value={displayMoney(expense)} tone="negative"/>
-            <Stat label="صافي التدفق" value={displayMoney(net)} tone={net>=0?"positive":"negative"}/>
-          </div>
-        </Card>}
+      {planningTab==="goals" && (legacyGoals ? React.cloneElement(legacyGoals,{openCreate:autoOpenAddType==="goal",onCreateHandled:()=>setAutoOpenAddType(""),onRequestAdd:()=>setAutoOpenAddType("goal")}) : <>
+        <section className="finance-planning-hero"><div style={{fontSize:10,color:"rgba(255,255,255,.7)",fontWeight:800}}>SAVINGS GOALS</div><h2 style={{fontSize:21,margin:"7px 0"}}>خطط لما تريد تحقيقه</h2><p style={{fontSize:11,color:"rgba(255,255,255,.76)",margin:0}}>تابع المبالغ المحققة مقابل المستهدفات المسجلة.</p><div style={{fontSize:25,fontWeight:950,marginTop:17}}>{goals.length} هدف مالي</div></section>
+        <div className="finance-goal-grid">{goals.map((g,i)=>{const current=Number(g.current_amount||g.progress||0),target=Number(g.target_amount||g.target||0),pct=target>0?Math.min(100,current/target*100):0;return <article className="finance-goal-card" key={g.id||i}>
+          <div style={{display:"flex",justifyContent:"space-between",gap:8,alignItems:"center"}}><span style={{fontSize:10,color:C.muted,fontWeight:800}}>{g.goal_type||"هدف ادخار"}</span><Pill tone={pct>=100?"positive":"neutral"}>{pct>=100?"مكتمل":"قيد التقدم"}</Pill></div>
+          <h3 style={{fontSize:15,margin:"13px 0 5px"}}>{g.name||"هدف مالي"}</h3>
+          <div style={{fontSize:10,color:C.muted}}>المبلغ المحقق</div><div style={{fontSize:22,fontWeight:950,marginTop:4}}>{displayMoney(current,g.currency||baseCurrency)}</div>
+          <div style={{height:9,background:"#EDF1ED",borderRadius:99,overflow:"hidden",marginTop:13}}><div style={{height:"100%",width:pct+"%",background:"#176B4D",borderRadius:99}}/></div>
+          <div style={{display:"flex",justifyContent:"space-between",gap:8,fontSize:10,color:C.muted,marginTop:8}}><span>المستهدف {displayMoney(target,g.currency||baseCurrency)}</span><b style={{color:C.green}}>{Math.round(pct)}%</b></div>
+        </article>})}{!goals.length&&<Card style={{gridColumn:"1/-1",textAlign:"center",padding:28,color:C.muted}}>لا توجد أهداف مالية مسجلة حتى الآن.</Card>}</div>
+      </>)}
+      {planningTab==="reports" && <div style={{display:"grid",gap:14,marginTop:14}}>
+        {legacyReports || <>
+          <section className="finance-planning-hero"><div style={{fontSize:10,color:"rgba(255,255,255,.7)",fontWeight:800}}>FINANCE REPORTS</div><h2 style={{fontSize:21,margin:"7px 0"}}>ملخص الأداء المالي</h2><p style={{fontSize:11,color:"rgba(255,255,255,.76)",margin:0}}>قراءة مبنية على الحركات المسجلة في الدفتر، دون توليد قيم تقديرية.</p><div style={{display:"grid",gridTemplateColumns:"repeat(3,minmax(0,1fr))",gap:10,marginTop:20}}>
+            <div><div style={{fontSize:10,color:"rgba(255,255,255,.7)"}}>الدخل</div><b style={{fontSize:19}}>{displayMoney(income)}</b></div><div><div style={{fontSize:10,color:"rgba(255,255,255,.7)"}}>المصروف</div><b style={{fontSize:19}}>{displayMoney(expense)}</b></div><div><div style={{fontSize:10,color:"rgba(255,255,255,.7)"}}>صافي التدفق</div><b style={{fontSize:19}}>{displayMoney(net)}</b></div>
+          </div></section>
+          <div className="finance-v2-two"><FinanceChart title="الدخل مقابل المصروف" rows={[{label:"الدخل",value:income},{label:"المصروف",value:expense}].filter(x=>x.value>0)} empty="لا توجد حركات دخل أو مصروف كافية للرسم."/><FinanceChart title="صافي التدفق" rows={[{label:"صافي التدفق",value:Math.max(0,net)},{label:"عجز التدفق",value:Math.max(0,-net)}].filter(x=>x.value>0)} empty="لا يوجد صافي تدفق مسجل للفترة."/></div>
+        </>}
       </div>}
     </>;
   }
-
   function familyPage() {
     return <>
       <PageHead eyebrow="الماليات · الأسرة والتقارير" title="الأسرة" subtitle="المخصصات والإنفاق والحسابات المنفصلة لكل فرد، مع خصوصية واضحة." actions={<Button onClick={actions.onAddFamily}>＋ فرد</Button>} />
