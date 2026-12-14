@@ -223,7 +223,7 @@ function Shell({ page, setPage, children, onAdd, onRefresh, hideBalances, setHid
         .finance-v2-content button:focus-visible,.finance-v2-content input:focus-visible,.finance-v2-content select:focus-visible{outline:3px solid rgba(23,107,77,.2);outline-offset:2px}
         @media(max-width:1100px){.finance-v2-layout{grid-template-columns:minmax(0,1fr) 210px}.finance-v2-main{padding:22px 20px 44px}.finance-v2-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.finance-v2-two{grid-template-columns:1fr}}
         @media(max-width:760px){.finance-v2-layout{display:block;padding-bottom:82px}.finance-v2-sidebar{display:none}.finance-v2-main{padding:18px 14px 32px}.finance-v2-mainhead{align-items:flex-start;margin-bottom:16px}.finance-v2-mobile-nav{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:40;background:rgba(255,255,255,.96);backdrop-filter:blur(16px);border-top:1px solid #E5EAE6;padding:7px 5px calc(7px + env(safe-area-inset-bottom));justify-content:space-around;box-shadow:0 -8px 24px rgba(24,44,32,.06)}.finance-v2-mobile-nav button{display:grid;justify-items:center;gap:3px;min-width:0;flex:1;border:0;background:transparent;font-family:inherit;color:#78837C;font-size:9px;font-weight:800;padding:5px 2px}.finance-v2-mobile-nav button.active{color:#176B4D}.finance-v2-mobile-nav button.active .finance-v2-navicon{background:#E1F0E5;color:#176B4D}.finance-v2-mobile-nav .finance-v2-navicon{background:transparent;width:27px;height:24px;font-size:16px}}
-        @media(max-width:480px){.finance-v2-mainhead{gap:10px}.finance-v2-head-actions{gap:5px}.finance-v2-grid{gap:8px}.finance-v2-three{grid-template-columns:1fr}.finance-v2-content{min-width:0}}
+        @media(max-width:600px){.finance-dashboard-hero{grid-template-columns:1fr!important;padding:19px!important}.finance-dashboard-hero>div:nth-child(2){grid-template-columns:repeat(2,minmax(0,1fr))}}\n        @media(max-width:480px){.finance-v2-mainhead{gap:10px}.finance-v2-head-actions{gap:5px}.finance-v2-grid{gap:8px}.finance-v2-three{grid-template-columns:1fr}.finance-v2-content{min-width:0}}
         @media(prefers-reduced-motion:reduce){.finance-v2-content,.finance-v2-nav button,.finance-v2-content button{animation:none!important;transition:none!important}}
       `}</style>
       <div className="finance-v2-layout">
@@ -549,11 +549,22 @@ export default function FinanceRedesign({
     const upcoming=[...recurringItems].filter(r=>r.active!==false&&r.next_payment_date>=todayKey).sort((a,b)=>String(a.next_payment_date).localeCompare(String(b.next_payment_date))).slice(0,5);
     return <>
       <PageHead eyebrow="الماليات · نظرة عامة" title="لوحة القيادة" subtitle="مؤشرات حقيقية من دفتر الحركات والأرصدة المحفوظة، دون بيانات افتراضية." actions={<Button onClick={()=>setShowAddChooser(true)}>＋ إضافة</Button>} />
-      <div className="finance-v2-grid">
-        <Stat label="صافي الثروة" value={netWorth?.net_worth==null?"غير متاح":displayMoney(netValue)} note="القيمة الحالية المحسوبة" tone="positive" />
+      <section className="finance-dashboard-hero" style={{display:"grid",gridTemplateColumns:"minmax(0,1.35fr) minmax(220px,.65fr)",gap:18,alignItems:"center",padding:"24px 26px",borderRadius:22,background:"linear-gradient(125deg,#123D2B 0%,#176B4D 58%,#238A66 100%)",color:"#fff",position:"relative",overflow:"hidden",boxShadow:"0 16px 36px rgba(23,107,77,.16)"}}>
+        <div style={{position:"relative",zIndex:1}}>
+          <div style={{fontSize:11,fontWeight:850,color:"rgba(255,255,255,.76)"}}>ملخص وضعك المالي · صافي الثروة</div>
+          <div style={{fontSize:clamp(30,4,42),fontWeight:950,letterSpacing:"-.8px",marginTop:9,lineHeight:1.25}}>{netWorth?.net_worth==null?"غير متاح":displayMoney(netValue)}</div>
+          <div style={{fontSize:11,color:"rgba(255,255,255,.72)",marginTop:8}}>القيمة المحسوبة من الأصول والالتزامات المسجلة في دفتر الماليات.</div>
+          <button type="button" onClick={()=>navigate("wealth")} style={{marginTop:17,border:"1px solid rgba(255,255,255,.34)",background:"rgba(255,255,255,.12)",color:"#fff",borderRadius:11,padding:"9px 13px",fontFamily:"inherit",fontSize:11,fontWeight:850,cursor:"pointer"}}>تفاصيل الثروة <span aria-hidden="true">←</span></button>
+        </div>
+        <div style={{position:"relative",zIndex:1,display:"grid",gridTemplateColumns:"repeat(2,minmax(0,1fr))",gap:9}}>
+          {[["الأصول",netWorth?.assets_total==null?"غير متاح":displayMoney(netWorth.assets_total)],["الالتزامات",netWorth?.payables_total==null?"غير متاح":displayMoney(netWorth.payables_total)],["السيولة",displayMoney(balanceTotal)],["الحسابات",String(accounts.length)]].map(([label,value])=><div key={label} style={{padding:12,borderRadius:13,background:"rgba(255,255,255,.11)",border:"1px solid rgba(255,255,255,.12)",backdropFilter:"blur(8px)"}}><div style={{fontSize:10,color:"rgba(255,255,255,.72)"}}>{label}</div><div style={{fontSize:15,fontWeight:900,marginTop:5,overflowWrap:"anywhere"}}>{value}</div></div>)}
+        </div>
+        <div aria-hidden="true" style={{position:"absolute",width:230,height:230,borderRadius:"50%",border:"1px solid rgba(255,255,255,.09)",left:-80,top:-130}}/>
+      </section>
+      <div className="finance-v2-grid" style={{marginTop:14}}>
         <Stat label={"الدخل · "+month} value={displayMoney(income)} note="من الحركات المنشورة" tone="positive" />
         <Stat label={"المصروف · "+month} value={displayMoney(expense)} note="بدون التحويلات" tone="negative" />
-        <Stat label="صافي التدفق · هذا الشهر" value={displayMoney(net)} note="الدخل ناقص المصروف المسجل" />
+        <Stat label="صافي التدفق · هذا الشهر" value={displayMoney(net)} note="الدخل ناقص المصروف المسجل" tone={net>=0?"positive":"negative"} />
       </div>
       <div className="finance-v2-two" style={{marginTop:12}}>
         <Card>
