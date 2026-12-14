@@ -239,12 +239,20 @@ function Shell({ page, setPage, children, onAdd, onRefresh, hideBalances, setHid
         .finance-wealth-primary{padding:17px 19px;border-radius:15px;background:#153F2D;color:#fff}
         .finance-wealth-breakdown{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
         .finance-wealth-breakdown>div{padding:13px;border:1px solid #E0E9E2;border-radius:13px;background:rgba(255,255,255,.8)}
+        .finance-transactions-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+        .finance-transactions-summary>div{position:relative;overflow:hidden;padding:16px 17px;border:1px solid #E3EAE4;border-radius:15px;background:#fff}
+        .finance-transactions-summary>div:before{content:"";position:absolute;inset:0 0 0 auto;width:4px;background:#176B4D}
+        .finance-transactions-summary>div.expense:before{background:#C46B62}
+        .finance-transactions-summary>div.transfer:before{background:#87958C}
+        .finance-transactions-summary-label{font-size:10px;color:#6B756F;font-weight:800}
+        .finance-transactions-summary-value{font-size:clamp(17px,2vw,22px);font-weight:950;letter-spacing:-.3px;margin-top:7px;overflow-wrap:anywhere}
+        .finance-transactions-summary-note{font-size:10px;color:#89938D;margin-top:5px}
         .finance-v2-content button:focus-visible,.finance-v2-content input:focus-visible,.finance-v2-content select:focus-visible{outline:3px solid rgba(23,107,77,.2);outline-offset:2px}
         .finance-data-table tbody tr:hover{background:#F8FBF8}
         .finance-data-table tbody tr:last-child td{border-bottom:0}
         @media(max-width:1100px){.finance-v2-main{padding:20px 18px 40px}.finance-v2-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.finance-v2-two{grid-template-columns:1fr}.finance-account-strip{grid-template-columns:repeat(2,minmax(0,1fr))}}
         @media(max-width:760px){.finance-v2-main{padding:16px 12px 30px}.finance-v2-mainhead{align-items:flex-start;flex-direction:column;margin-bottom:14px}.finance-v2-sectionnav{margin-bottom:17px;gap:4px}.finance-v2-sectionnav button{padding:9px 11px;min-height:40px;font-size:11px}.finance-v2-head-actions{width:100%}}
-        @media(max-width:600px){.finance-dashboard-hero{grid-template-columns:1fr!important;padding:19px!important}.finance-dashboard-hero>div:nth-child(2){grid-template-columns:repeat(2,minmax(0,1fr))}}
+        @media(max-width:600px){.finance-dashboard-hero{grid-template-columns:1fr!important;padding:19px!important}.finance-dashboard-hero>div:nth-child(2){grid-template-columns:repeat(2,minmax(0,1fr))}.finance-transactions-summary{grid-template-columns:1fr}}
         @media(max-width:480px){.finance-v2-mainhead{gap:10px}.finance-v2-head-actions{gap:5px}.finance-v2-grid{gap:8px}.finance-v2-three{grid-template-columns:1fr}.finance-v2-content{min-width:0}.finance-account-strip{grid-template-columns:repeat(2,minmax(0,1fr))}.finance-account-tile{padding:12px}.finance-account-balance{font-size:14px}.finance-wealth-hero{grid-template-columns:1fr;padding:14px}.finance-wealth-breakdown{grid-template-columns:repeat(2,minmax(0,1fr))}}
         @media(prefers-reduced-motion:reduce){.finance-v2-content,.finance-v2-sectionnav button,.finance-v2-content button{animation:none!important;transition:none!important}}
       `}</style>
@@ -678,11 +686,11 @@ function transactionsPage() {
       <PageHead eyebrow="الماليات · الحركات" title="الحركات والمدفوعات" subtitle="سجل واحد واضح للدخل والمصروفات والتحويلات والمدفوعات المتكررة." actions={<Button onClick={()=>{setTransactionDraft(createTransactionDraft(baseCurrency));setTransactionSplitMode(false);setTransactionSplitRows([{category_id:"",amount:""},{category_id:"",amount:""}]);setShowTransactionForm(true);}}>＋ إضافة حركة</Button>} />
       <Segmented items={[["ledger","الحركات"],["recurring","المتكرر والاشتراكات"]]} value={txSubTab} onChange={setTxSubTab}/>
       {txSubTab === "recurring" ? (legacyRecurring ? React.cloneElement(legacyRecurring,{openCreate:autoOpenAddType==="recurring",onCreateHandled:()=>setAutoOpenAddType(""),onRequestAdd:()=>setAutoOpenAddType("recurring")}) : <Card style={{marginTop:12}}>قسم المتكرر غير متصل حاليًا.</Card>) : <>
-        <div className="finance-v2-three" style={{marginTop:14}}>
-          <Stat label="إجمالي الدخل" value={displayMoney(incomeTotal)} note={rows.filter(t=>t.type==="Income").length+" حركة"} tone="positive"/>
-          <Stat label="إجمالي المصروفات" value={displayMoney(expenseTotal)} note={rows.filter(t=>t.type==="Expense").length+" حركة"} tone="negative"/>
-          <Stat label="إجمالي التحويلات" value={displayMoney(transferTotal)} note={rows.filter(t=>t.type==="Transfer").length+" حركة"} />
-        </div>
+        <section className="finance-transactions-summary" aria-label="ملخص الحركات حسب النوع">
+          <div><div className="finance-transactions-summary-label">إجمالي الدخل</div><div className="finance-transactions-summary-value" style={{color:C.green}}>{displayMoney(incomeTotal)}</div><div className="finance-transactions-summary-note">{rows.filter(t=>t.type==="Income").length} حركة دخل في النتائج الحالية</div></div>
+          <div className="expense"><div className="finance-transactions-summary-label">إجمالي المصروفات</div><div className="finance-transactions-summary-value" style={{color:C.red}}>{displayMoney(expenseTotal)}</div><div className="finance-transactions-summary-note">{rows.filter(t=>t.type==="Expense").length} حركة مصروف في النتائج الحالية</div></div>
+          <div className="transfer"><div className="finance-transactions-summary-label">إجمالي التحويلات</div><div className="finance-transactions-summary-value">{displayMoney(transferTotal)}</div><div className="finance-transactions-summary-note">{rows.filter(t=>t.type==="Transfer").length} تحويل في النتائج الحالية</div></div>
+        </section>
         <Card style={{marginTop:14}}>
           <div style={{display:"flex",gap:8,alignItems:"center",justifyContent:"space-between",flexWrap:"wrap",marginBottom:14}}>
             <Segmented items={[["all","الكل"],["expense","مصروف"],["income","دخل"],["review","تحتاج مراجعة"]]} value={txTab} onChange={setTxTab}/>
