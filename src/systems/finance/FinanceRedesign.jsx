@@ -248,6 +248,22 @@ function Shell({ page, setPage, children, onAdd, onRefresh, hideBalances, setHid
         .finance-transactions-summary-value{font-size:clamp(17px,2vw,22px);font-weight:950;letter-spacing:-.3px;margin-top:7px;overflow-wrap:anywhere}
         .finance-transactions-summary-note{font-size:10px;color:#89938D;margin-top:5px}
         .finance-v2-content button:focus-visible,.finance-v2-content input:focus-visible,.finance-v2-content select:focus-visible{outline:3px solid rgba(23,107,77,.2);outline-offset:2px}
+        .finance-page-intro{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:18px 0 12px}
+        .finance-page-intro h2{margin:0;font-size:clamp(19px,2.1vw,25px);font-weight:950;letter-spacing:-.5px}
+        .finance-page-intro p{margin:6px 0 0;color:#77827B;font-size:11px;line-height:1.8}
+        .finance-account-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px;margin-top:14px}
+        .finance-account-card{position:relative;overflow:hidden;border:1px solid #E1EAE3;border-radius:17px;background:linear-gradient(145deg,#fff 0%,#F8FBF8 100%);padding:17px;min-width:0;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+        .finance-account-card:hover{transform:translateY(-3px);border-color:#BFD9CB;box-shadow:0 14px 28px rgba(24,44,32,.075)}
+        .finance-account-card:after{content:"";position:absolute;inset:auto -32px -42px auto;width:115px;height:115px;border-radius:50%;background:#EAF4ED;opacity:.65;pointer-events:none}
+        .finance-budget-grid,.finance-goal-grid,.finance-recurring-grid,.finance-setting-grid,.finance-currency-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;margin-top:14px}
+        .finance-budget-card,.finance-goal-card,.finance-recurring-card{border:1px solid #E2EAE4;border-radius:16px;background:#fff;padding:16px;min-width:0;transition:box-shadow .18s ease,border-color .18s ease}
+        .finance-budget-card:hover,.finance-goal-card:hover,.finance-recurring-card:hover{border-color:#C8DCCF;box-shadow:0 10px 24px rgba(24,44,32,.06)}
+        .finance-setting-card{display:flex;align-items:flex-start;gap:12px;padding:17px;border:1px solid #E1EAE3;border-radius:16px;background:#fff;min-height:118px;text-align:right;cursor:pointer;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+        .finance-setting-card:hover{transform:translateY(-2px);border-color:#BFD9CB;box-shadow:0 12px 24px rgba(24,44,32,.06)}
+        .finance-setting-icon,.finance-currency-code{display:grid;place-items:center;flex:0 0 42px;height:42px;border-radius:13px;background:#EAF3ED;color:#176B4D;font-size:16px;font-weight:950}
+        .finance-currency-card{display:flex;align-items:center;gap:12px;border:1px solid #E2EAE4;border-radius:14px;background:#fff;padding:14px}
+        .finance-planning-hero{padding:20px;border-radius:18px;background:linear-gradient(120deg,#153F2D,#226448);color:#fff;margin-top:14px}
+        @media(max-width:480px){.finance-budget-grid,.finance-goal-grid,.finance-recurring-grid,.finance-setting-grid,.finance-currency-grid{grid-template-columns:1fr}}
         .finance-data-table tbody tr:hover{background:#F8FBF8}
         .finance-data-table tbody tr:last-child td{border-bottom:0}
         @media(max-width:1100px){.finance-v2-main{padding:20px 18px 40px}.finance-v2-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.finance-v2-two{grid-template-columns:1fr}.finance-account-strip{grid-template-columns:repeat(2,minmax(0,1fr))}}
