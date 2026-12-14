@@ -715,30 +715,24 @@ function transactionsPage() {
 
   function settingsPage() {
     const settingsItems = [
-      ["الحسابات والأصول","إضافة وتعديل الحسابات والأصول والرصيد الافتتاحي","accounts"],
-      ["التصنيفات","إدارة التصنيفات وقواعد الربط المحاسبي","categories"],
-      ["العملات وأسعار الصرف","العملة الأساسية والأسعار التلقائية","fx"],
-      ["وسوم السياق","ربط الحركات بأفراد الأسرة ومتابعة إنفاقهم","context-tags"],
+      ["الحسابات والأصول","إضافة وتعديل الحسابات والأصول والرصيد الافتتاحي","accounts","▣"],
+      ["التصنيفات","إدارة التصنيفات وقواعد الربط المحاسبي","categories","◉"],
+      ["العملات وأسعار الصرف","العملة الأساسية والأسعار التلقائية","fx","↔"],
+      ["وسوم السياق","ربط الحركات بأفراد الأسرة ومتابعة إنفاقهم","context-tags","⌘"],
     ];
     return <>
-      <PageHead eyebrow="الماليات · الإعدادات" title="الإعدادات المالية" subtitle="إعداد نادر الاستخدام؛ كل شيء هنا يغيّر طريقة عمل الدفتر، وليس تسجيل حركة يومية." />
-      <div className="finance-v2-three" style={{marginTop:12}}>
-        {settingsItems.map(([title,desc,target])=><Card key={target} style={{cursor:"default"}}>
-          <div style={{fontSize:14,fontWeight:900}}>{title}</div>
-          <div style={{marginTop:7,color:C.muted,fontSize:11,lineHeight:1.7}}>{desc}</div>
-          <div style={{marginTop:12}}>
-            <Button secondary type="button" onClick={(e)=>{e.preventDefault();e.stopPropagation();navigate(target);}}>
-              فتح الإعداد ←
-            </Button>
-          </div>
-        </Card>)}
+      <PageHead eyebrow="الماليات · الإعدادات" title="الإعدادات المالية" subtitle="إدارة قواعد الحسابات والتصنيفات والعملات والسياق المالي من مساحات مستقلة." />
+      <div className="finance-page-intro"><div><h2>إدارة بيئة الماليات</h2><p>اختر مجموعة الإعدادات التي تريد ضبطها. التغييرات هنا تؤثر على طريقة تنظيم الدفتر.</p></div><Pill tone="positive">إعدادات مساحة العمل</Pill></div>
+      <div className="finance-setting-grid">
+        {settingsItems.map(([title,desc,target,icon])=><button key={target} type="button" className="finance-setting-card" onClick={()=>navigate(target)}>
+          <span className="finance-setting-icon">{icon}</span>
+          <span style={{display:"grid",gap:6,minWidth:0,flex:1}}><b style={{fontSize:14,color:C.ink}}>{title}</b><span style={{color:C.muted,fontSize:11,lineHeight:1.8}}>{desc}</span><span style={{color:C.green,fontSize:11,fontWeight:900,marginTop:4}}>فتح الإعدادات ←</span></span>
+        </button>)}
       </div>
-      <Card style={{marginTop:12}}>
-        <h2 style={{margin:"0 0 10px",fontSize:15}}>صلاحيات الماليات</h2>
-        <div style={{display:"grid",gap:9}}>
-          <div style={{display:"flex",justifyContent:"space-between",padding:"11px 0",borderTop:"1px solid "+C.line,fontSize:11}}><span><b>أنا · Owner</b><div style={{color:C.muted,marginTop:3}}>صلاحية كاملة على الدفتر</div></span><Pill tone="positive">كاملة</Pill></div>
-          <div style={{display:"flex",justifyContent:"space-between",padding:"11px 0",borderTop:"1px solid "+C.line,fontSize:11}}><span><b>أفراد الأسرة</b><div style={{color:C.muted,marginTop:3}}>كل فرد بحسابه وبياناته وفق الصلاحية</div></span><Pill>حسب الصلاحية</Pill></div>
-          <div style={{display:"flex",justifyContent:"space-between",padding:"11px 0",borderTop:"1px solid "+C.line,fontSize:11}}><span><b>المحاسبين</b><div style={{color:C.muted,marginTop:3}}>تُمنح الصلاحيات لكل Book / Action بشكل صريح</div></span><Pill tone="warning">مقيدة</Pill></div>
+      <Card style={{marginTop:16}}>
+        <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:10,marginBottom:8}}><h2 style={{margin:0,fontSize:15}}>صلاحيات الوصول</h2><Pill tone="warning">حسب إعدادات المساحة</Pill></div>
+        <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(190px,1fr))",gap:10}}>
+          {[["مالك المساحة","إدارة كاملة للدفتر والإعدادات"],["أفراد الأسرة","وصول منفصل وفق صلاحيات الفرد"],["المحاسبون","صلاحيات محددة على الدفتر والإجراءات"]].map(([name,desc])=><div key={name} style={{padding:13,borderRadius:12,background:"#F7F9F7",border:"1px solid "+C.line}}><b style={{fontSize:12}}>{name}</b><p style={{fontSize:10,color:C.muted,lineHeight:1.7,margin:"6px 0 0"}}>{desc}</p></div>)}
         </div>
       </Card>
     </>;
@@ -773,18 +767,22 @@ function transactionsPage() {
   }
 
   function recurringPage() {
+    const recurring=data?.recurring||[];
+    const active=recurring.filter(r=>r.active!==false);
+    const stopped=recurring.length-active.length;
     return <>
-      <PageHead eyebrow="الماليات · الإعدادات" title="المتكرر والاشتراكات" subtitle="إعداد الحركات المتكررة من مكان واحد؛ التسجيل اليومي يظل داخل الحركات." actions={<Button onClick={()=>setShowAddChooser(true)}>＋ إضافة</Button>} />
-      <Card style={{marginTop:12}}>
-        <div className="finance-v2-three">
-          <Stat label="المتكرر" value={String((data?.recurring||[]).length)} note="عناصر محمّلة حاليًا" />
-          <Stat label="الاشتراكات" value={String((data?.recurring||[]).filter(r=>r.subscription).length)} note="بحسب بيانات السجل" />
-          <Stat label="الحالة" value="مراجعة" note="لا يتم إنشاء حركة دون قواعد الدفتر" />
-        </div>
-        <div style={{marginTop:12}}>
-          <Table columns={[["name","العنصر"],["amount","المبلغ"],["frequency","التكرار"],["next","القادم"],["status","الحالة"]]} rows={(data?.recurring||[]).map((r,i)=>({id:r.id||i,name:r.name||r.merchant||"متكرر",amount:displayMoney(r.amount||0,r.currency),frequency:r.frequency||r.cadence||"—",next:r.next_date||r.next_run_at||"—",status:<Pill tone={r.active===false?"neutral":"positive"}>{r.active===false?"متوقف":"نشط"}</Pill>}))}/>
-        </div>
-      </Card>
+      <PageHead eyebrow="الماليات · الحركات" title="المتكرر والاشتراكات" subtitle="مركز متابعة الالتزامات والإيرادات الدورية ومواعيدها القادمة." actions={<Button onClick={()=>setShowAddChooser(true)}>＋ إضافة</Button>} />
+      <div className="finance-v2-grid" style={{marginTop:14}}>
+        <Stat label="كل القواعد" value={String(recurring.length)} note="قواعد محمّلة"/>
+        <Stat label="نشطة" value={String(active.length)} note="قواعد مفعّلة" tone="positive"/>
+        <Stat label="متوقفة" value={String(stopped)} note="لا تنشئ حركات جديدة"/>
+      </div>
+      <div className="finance-page-intro" style={{marginTop:20}}><div><h2>جدول الدفعات المتكررة</h2><p>راجع المبلغ والدورية والاستحقاق القادم وحالة كل قاعدة.</p></div><Pill>{recurring.length} عنصر</Pill></div>
+      {recurring.length?<div className="finance-recurring-grid">{recurring.map((r,i)=><article key={r.id||i} className="finance-recurring-card">
+        <div style={{display:"flex",justifyContent:"space-between",gap:8,alignItems:"flex-start"}}><div style={{minWidth:0}}><b style={{fontSize:13}}>{r.name||r.merchant||"متكرر"}</b><div style={{fontSize:10,color:C.muted,marginTop:4}}>{r.subscription?"اشتراك":"دفعة دورية"} · {r.frequency||r.cadence||"دورية غير محددة"}</div></div><Pill tone={r.active===false?"neutral":"positive"}>{r.active===false?"متوقف":"نشط"}</Pill></div>
+        <div style={{fontSize:22,fontWeight:950,marginTop:17,letterSpacing:"-.4px"}}>{displayMoney(r.amount||0,r.currency)}</div>
+        <div style={{display:"flex",justifyContent:"space-between",gap:8,borderTop:"1px solid "+C.line,marginTop:13,paddingTop:11,fontSize:10,color:C.muted}}><span>الاستحقاق القادم</span><b style={{color:C.ink}}>{r.next_date||r.next_run_at||"غير محدد"}</b></div>
+      </article>)}</div>:<Card style={{marginTop:14,textAlign:"center",padding:30}}><div style={{fontSize:28}}>◷</div><b>لا توجد قواعد متكررة</b><p style={{fontSize:11,color:C.muted}}>أضف اشتراكًا أو دفعة دورية لتظهر هنا.</p><Button onClick={()=>setShowAddChooser(true)}>＋ إضافة قاعدة</Button></Card>}
     </>;
   }
 
@@ -817,21 +815,25 @@ function transactionsPage() {
 
   function accountsPage() {
     const filteredAccounts=accounts.filter(a=>(accountTypeFilter==="all"||a.account_type===accountTypeFilter)&&(!accountSearch||a.name.toLowerCase().includes(accountSearch.trim().toLowerCase())));
-    const chartRows=[...new Set(accounts.map(a=>a.account_type||"Other"))].map(type=>({label:({Bank:"بنك",Cash:"نقدي","Mobile Wallet":"محفظة موبايل","Credit Card":"بطاقة ائتمان","E-Wallet":"محفظة إلكترونية",Investment:"استثمار",Savings:"ادخار",Other:"أخرى"})[type]||type,value:accounts.filter(a=>a.account_type===type).length})).filter(x=>x.value>0);
     return <>
-      <PageHead eyebrow="الماليات · الحسابات" title="الحسابات" subtitle="كل حساب مالي مستقل، مع رصيد وتسوية واضحة." actions={<Button onClick={actions.onAddAccount}>＋ حساب</Button>} />
-      <div className="finance-v2-grid">
-        <Stat label="النقد والحسابات" value={displayMoney(balanceTotal)} note="الرصيد المجمع" />
-        <Stat label="التزامات البطاقات" value={displayMoney(accounts.filter(a=>a.account_type==="Credit Card").reduce((sum,a)=>sum+Math.min(0,Number(a.balance||0)),0))} note="داخل الحد الائتماني" tone="negative" />
-        <Stat label="المتاح بعد الالتزامات" value={displayMoney(balanceTotal)} note="القيمة الحالية" />
-        <Stat label="تحتاج تسوية" value={String(accounts.filter(a=>a.needs_reconciliation).length)} note="حسابات بفروق غير مسواة" />
+      <PageHead eyebrow="الماليات · الحسابات" title="الحسابات" subtitle="مساحة لمراجعة أرصدة الحسابات وحالة التسوية والوصول لتفاصيل كل حساب." actions={<Button onClick={actions.onAddAccount}>＋ حساب جديد</Button>} />
+      <div className="finance-v2-grid" style={{marginTop:14}}>
+        <Stat label="إجمالي الأرصدة" value={displayMoney(balanceTotal)} note="من الحسابات المحمّلة"/>
+        <Stat label="عدد الحسابات" value={String(accounts.length)} note="كل الأنواع"/>
+        <Stat label="بطاقات ائتمان" value={String(accounts.filter(a=>a.account_type==="Credit Card").length)} note="حسابات ائتمانية"/>
+        <Stat label="تحتاج تسوية" value={String(accounts.filter(a=>a.needs_reconciliation).length)} note="تحتاج مراجعة" tone="negative"/>
       </div>
-      <FinanceChart title="عدد الحسابات حسب النوع" rows={chartRows} empty="لا توجد حسابات لعرض الرسم بعد."/>
-      <Card style={{marginTop:12}}>
-        <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(170px,1fr))",gap:8,marginBottom:12}}><input value={accountSearch} onChange={e=>setAccountSearch(e.target.value)} placeholder="ابحث باسم الحساب" style={{border:"1px solid "+C.line,borderRadius:9,padding:9,font:"inherit"}}/><select value={accountTypeFilter} onChange={e=>setAccountTypeFilter(e.target.value)} style={{border:"1px solid "+C.line,borderRadius:9,padding:9,font:"inherit"}}><option value="all">كل أنواع الحسابات</option>{[...new Set(accounts.map(a=>a.account_type).filter(Boolean))].map(type=><option key={type} value={type}>{type}</option>)}</select></div>
-        <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:12}}><h2 style={{margin:0,fontSize:15}}>كل الحسابات</h2><Pill tone="positive">أرصدة مشتقة من الدفتر</Pill></div>
-        <Table columns={[["name","الحساب"],["type","النوع"],["balance","الرصيد"],["recon","التسوية"],["action",""]]} rows={filteredAccounts.map(a=>({id:a.id,name:a.name,type:a.account_type||"—",balance:displayMoney(a.balance,a.currency),recon:a.needs_reconciliation?<Pill tone="warning">تحتاج تسوية</Pill>:<Pill tone="positive">متطابق</Pill>,action:<Button secondary onClick={()=>actions.onOpenAccount?.(a)}>فتح</Button>}))}/>
-      </Card>
+      <div className="finance-page-intro" style={{marginTop:20}}><div><h2>محفظة الحسابات</h2><p>اختر حسابًا لفتح تفاصيله ومراجعة حركاته.</p></div><Pill tone="positive">الأرصدة من الدفتر</Pill></div>
+      <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(100%,190px),1fr))",gap:8,marginBottom:12}}>
+        <input value={accountSearch} onChange={e=>setAccountSearch(e.target.value)} placeholder="ابحث باسم الحساب" style={{border:"1px solid "+C.line,borderRadius:10,padding:"11px 12px",font:"inherit",minWidth:0}}/>
+        <select value={accountTypeFilter} onChange={e=>setAccountTypeFilter(e.target.value)} style={{border:"1px solid "+C.line,borderRadius:10,padding:"11px 12px",font:"inherit"}}><option value="all">كل أنواع الحسابات</option>{[...new Set(accounts.map(a=>a.account_type).filter(Boolean))].map(type=><option key={type} value={type}>{type}</option>)}</select>
+      </div>
+      {filteredAccounts.length?<div className="finance-account-grid">{filteredAccounts.map((a,i)=><article key={a.id||i} className="finance-account-card">
+        <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:8,position:"relative",zIndex:1}}><span className="finance-account-icon">{a.account_type==="Cash"?"◉":a.account_type==="Credit Card"?"▣":a.account_type==="Investment"?"◈":"▤"}</span><Pill tone={a.needs_reconciliation?"warning":"positive"}>{a.needs_reconciliation?"تحتاج تسوية":"متطابق"}</Pill></div>
+        <div style={{fontSize:11,color:C.muted,fontWeight:800,marginTop:14}}>{a.account_type||"حساب مالي"}</div><div style={{fontSize:14,fontWeight:900,marginTop:4,position:"relative",zIndex:1}}>{a.name}</div>
+        <div style={{fontSize:23,fontWeight:950,letterSpacing:"-.5px",marginTop:12,position:"relative",zIndex:1}}>{displayMoney(a.balance,a.currency)}</div>
+        <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:8,marginTop:14,paddingTop:11,borderTop:"1px solid "+C.line,position:"relative",zIndex:1}}><span style={{fontSize:10,color:C.muted}}>الرصيد الحالي</span><Button secondary onClick={()=>actions.onOpenAccount?.(a)}>فتح الحساب ←</Button></div>
+      </article>)}</div>:<Card style={{textAlign:"center",padding:28,color:C.muted}}>لا توجد حسابات تطابق البحث أو الفلتر الحالي.</Card>}
     </>;
   }
 
@@ -843,17 +845,24 @@ function transactionsPage() {
     const chartRows=rows.filter(b=>b.budget_id&&Number(b.budget_amount)>0).map(b=>({label:b.category_name||"فئة",value:Math.max(0,Math.min(100,Number(b.spent||0)/Number(b.budget_amount)*100))}));
     return <>
       <div className="finance-v2-grid">
-        <Stat label="المتبقي للتخصيص" value={displayMoney(Math.max(0,planned-spent))} note="بعد المصروف المسجل" tone="positive"/>
-        <Stat label="وتيرة الشهر" value={monthPace+"%"} note={"اليوم "+now.getDate()+" من "+daysInMonth}/>
-        <Stat label="فئات تحتاج انتباهًا" value={String(rows.filter(b=>b.budget_id&&Number(b.spent||0)>Number(b.budget_amount||0)).length)} note="تجاوزات أو اقتراب من الحد"/>
-        <Stat label="المصروف" value={displayMoney(spent)} note={"من "+displayMoney(planned)} tone="negative"/>
+        <Stat label="إجمالي الحدود" value={displayMoney(planned)} note="ميزانيات الفئات"/>
+        <Stat label="المصروف الفعلي" value={displayMoney(spent)} note="من الحركات المسجلة" tone="negative"/>
+        <Stat label="المتبقي" value={displayMoney(planned-spent)} note="بعد المصروف الفعلي" tone={planned-spent>=0?"positive":"negative"}/>
+        <Stat label="فئات متجاوزة" value={String(rows.filter(b=>b.budget_id&&Number(b.spent||0)>Number(b.budget_amount||0)).length)} note="تحتاج مراجعة" tone="negative"/>
       </div>
-      <FinanceChart title="نسبة استهلاك الميزانية حسب الفئة" rows={chartRows} valueLabel={v=>v.toFixed(0)+"%"} empty="لا توجد ميزانيات محددة لعرض الرسم بعد."/>
-      <Card style={{marginTop:12}}>
-        <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:12}}><h2 style={{margin:0,fontSize:15}}>الفئات</h2><Pill>وضع التحرير</Pill></div>
-        <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(170px,1fr))",gap:8,marginBottom:12}}><input value={budgetSearch} onChange={e=>setBudgetSearch(e.target.value)} placeholder="ابحث باسم الفئة" style={{border:"1px solid "+C.line,borderRadius:9,padding:9,font:"inherit"}}/><select value={budgetRiskFilter} onChange={e=>setBudgetRiskFilter(e.target.value)} style={{border:"1px solid "+C.line,borderRadius:9,padding:9,font:"inherit"}}><option value="all">كل الحالات</option><option value="over">متجاوزة الحد</option><option value="near">قريبة من الحد</option><option value="unbudgeted">إنفاق بلا ميزانية</option></select></div>
-        <Table columns={[["name","الفئة"],["planned","المحدد"],["spent","المصروف"],["remaining","المتبقي"],["progress","التقدم"],["status","الحالة"]]} rows={filteredRows.map((b,i)=>{const amount=Number(b.budget_amount||0),actual=Number(b.spent||0),remaining=amount-actual,over=amount>0&&remaining<0;return{id:b.budget_id||i,name:b.category_name||"فئة",planned:b.budget_id?displayMoney(amount):"غير محدد",spent:displayMoney(actual),remaining:b.budget_id?displayMoney(remaining):"—",progress:<div style={{minWidth:130}}>{amount>0?<Progress value={actual} max={amount} tone={over?"red":"green"}/>:"—"}</div>,status:<Pill tone={over?"negative":amount>0&&actual/amount>.8?"warning":amount>0?"positive":"neutral"}>{over?"تجاوز ✕":amount>0&&actual/amount>.8?"قريب من الحد ▲":amount>0?"ضمن الحد ●":"إنفاق بلا ميزانية"}</Pill>}})}/>
-      </Card>
+      <div className="finance-page-intro" style={{marginTop:18}}><div><h2>أداء الإنفاق حسب الفئة</h2><p>قارن الفعلي بالحد المخطط وتابع الفئات التي تقترب من السقف.</p></div><Pill>{filteredRows.length} فئة</Pill></div>
+      <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(100%,240px),1fr))",gap:8,marginBottom:12}}>
+        <input value={budgetSearch} onChange={e=>setBudgetSearch(e.target.value)} placeholder="ابحث باسم الفئة" style={{border:"1px solid "+C.line,borderRadius:10,padding:"11px 12px",font:"inherit",minWidth:0}}/>
+        <select value={budgetRiskFilter} onChange={e=>setBudgetRiskFilter(e.target.value)} style={{border:"1px solid "+C.line,borderRadius:10,padding:"11px 12px",font:"inherit"}}><option value="all">كل الحالات</option><option value="over">متجاوزة الحد</option><option value="near">قريبة من الحد</option><option value="unbudgeted">إنفاق بلا ميزانية</option></select>
+      </div>
+      {filteredRows.length?<div className="finance-budget-grid">{filteredRows.map((b,i)=>{const amount=Number(b.budget_amount||0),actual=Number(b.spent||0),remaining=amount-actual,over=amount>0&&remaining<0,pct=amount>0?Math.min(100,actual/amount*100):0;return <article key={b.budget_id||i} className="finance-budget-card">
+        <div style={{display:"flex",justifyContent:"space-between",gap:8,alignItems:"center"}}><b style={{fontSize:13}}>{b.category_name||"فئة"}</b><Pill tone={over?"negative":amount>0&&pct>=80?"warning":amount>0?"positive":"neutral"}>{over?"تجاوز الحد":amount>0&&pct>=80?"قريب من الحد":amount>0?"ضمن الحد":"بلا ميزانية"}</Pill></div>
+        <div style={{display:"flex",justifyContent:"space-between",alignItems:"baseline",gap:8,marginTop:17}}><span style={{fontSize:10,color:C.muted}}>المصروف الفعلي</span><b style={{fontSize:19,fontWeight:950}}>{displayMoney(actual)}</b></div>
+        <div style={{height:9,background:"#EDF1ED",borderRadius:99,overflow:"hidden",marginTop:10}}>{amount>0&&<div style={{height:"100%",width:pct+"%",background:over?"#B42318":pct>=80?"#D49A32":"#176B4D",borderRadius:99,transition:"width .3s ease"}}/>}</div>
+        <div style={{display:"flex",justifyContent:"space-between",gap:8,fontSize:10,color:C.muted,marginTop:8}}><span>{amount>0?"الحد "+displayMoney(amount):"لم يتم تحديد حد"}</span><b style={{color:over?C.red:C.green}}>{amount>0?Math.round(pct)+"%":"—"}</b></div>
+        <div style={{borderTop:"1px solid "+C.line,marginTop:12,paddingTop:10,display:"flex",justifyContent:"space-between",gap:8,fontSize:11}}><span style={{color:C.muted}}>المتبقي</span><b style={{color:over?C.red:C.green}}>{b.budget_id?displayMoney(remaining):"غير محدد"}</b></div>
+      </article>})}</div>:<Card style={{textAlign:"center",padding:28,color:C.muted}}>لا توجد فئات مطابقة للفلاتر الحالية.</Card>}
+      <FinanceChart title="نسبة استهلاك الحدود حسب الفئة" rows={chartRows} valueLabel={v=>v.toFixed(0)+"%"} empty="لا توجد ميزانيات محددة لعرض الرسم بعد."/>
     </>;
   }
 
